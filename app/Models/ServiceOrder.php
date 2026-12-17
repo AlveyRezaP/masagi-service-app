@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class ServiceOrder extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'receipt_code',
+        'customer_id',
+        'device_id',
+        'service_advisor_id',
+        'technician_id',
+        'service_type',
+        'service_location',
+        'complaint',
+        'accessories_snapshot',
+        'initial_condition_snapshot',
+        'status',
+        'approval_status',
+        'estimated_cost',
+        'service_fee',
+        'sparepart_cost',
+        'total_cost',
+        'diagnosis_notes',
+        'work_notes',
+        'customer_confirmation_notes',
+        'internal_notes',
+        'received_at',
+        'approved_at',
+        'completed_at',
+        'picked_up_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'estimated_cost' => 'decimal:2',
+            'service_fee' => 'decimal:2',
+            'sparepart_cost' => 'decimal:2',
+            'total_cost' => 'decimal:2',
+            'received_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'picked_up_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Daftar status internal layanan Masagi.
+     */
+    public const STATUS_PEMERIKSAAN = 'pemeriksaan';
+    public const STATUS_MENUNGGU_PERSETUJUAN = 'menunggu_persetujuan';
+    public const STATUS_DISETUJUI = 'disetujui';
+    public const STATUS_PERBAIKAN_SERVIS = 'perbaikan_servis';
+    public const STATUS_SIAP_DIAMBIL = 'siap_diambil';
+    public const STATUS_SELESAI = 'selesai';
+    public const STATUS_BATAL = 'batal';
+    public const STATUS_TIDAK_DAPAT_DIPERBAIKI = 'tidak_dapat_diperbaiki';
+
+    /**
+     * Service order dimiliki oleh satu customer.
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Service order berhubungan dengan satu perangkat.
+     */
+    public function device(): BelongsTo
+    {
+        return $this->belongsTo(Device::class);
+    }
+
+    /**
+     * Service advisor yang menerima layanan.
+     */
+    public function serviceAdvisor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'service_advisor_id');
+    }
+
+    /**
+     * Teknisi yang ditugaskan.
+     */
+    public function technician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'technician_id');
+    }
+
+    /**
+     * Riwayat status layanan.
+     */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ServiceLog::class);
+    }
+
+    /**
+     * Mengecek apakah layanan sedang menunggu persetujuan customer.
+     */
+    public function isWaitingApproval(): bool
+    {
+        return $this->status === self::STATUS_MENUNGGU_PERSETUJUAN;
+    }
+
+    /**
+     * Mengecek apakah layanan sudah selesai.
+     */
+    public function isClosed(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_SELESAI,
+            self::STATUS_BATAL,
+            self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+        ], true);
+    }
+}

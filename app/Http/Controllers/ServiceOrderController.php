@@ -1,0 +1,440 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreServiceOrderRequest;
+use App\Http\Requests\UpdateServiceOrderRequest;
+use App\Http\Requests\UpdateServiceOrderStatusRequest;
+use App\Models\Customer;
+use App\Models\Device;
+use App\Models\ServiceLog;
+use App\Models\ServiceOrder;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class ServiceOrderController extends Controller
+{
+    /**
+     * Menampilkan daftar layanan perbaikan.
+     */
+    public function index(Request $request): View
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
+
+        $serviceOrders = ServiceOrder::query()
+            ->with(['customer', 'device', 'serviceAdvisor', 'technician'])
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('receipt_code', 'like', "%{$search}%")
+                        ->orWhereHas('customer', function ($customerQuery) use ($search) {
+                            $customerQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('phone', 'like', "%{$search}%")
+                                ->orWhere('institution_name', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('device', function ($deviceQuery) use ($search) {
+                            $deviceQuery->where('brand', 'like', "%{$search}%")
+                                ->orWhere('model', 'like', "%{$search}%")
+                                ->orWhere('serial_number', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('service_orders.index', [
+            'serviceOrders' => $serviceOrders,
+            'search' => $search,
+            'status' => $status,
+            'statusOptions' => $this->statusOptions(),
+        ]);
+    }
+
+    /**
+     * Menampilkan form tambah layanan perbaikan.
+     */
+    public function create(Request $request): View
+    {
+        $customers = Customer::query()
+            ->with('devices')
+            ->orderBy('name')
+            ->get();
+
+        $devices = Device::query()
+            ->with('customer')
+            ->latest()
+            ->get();
+
+        $technicians = User::query()
+            ->where('is_active', true)
+            ->whereHas('role', function ($query) {
+                $query->where('name', 'teknisi');
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('service_orders.create', [
+            'customers' => $customers,
+            'devices' => $devices,
+            'technicians' => $technicians,
+            'selectedCustomerId' => $request->input('customer_id'),
+            'selectedDeviceId' => $request->input('device_id'),
+            'serviceTypes' => $this->serviceTypes(),
+            'serviceLocations' => $this->serviceLocations(),
+        ]);
+    }
+
+    /**
+     * Menyimpan layanan perbaikan baru.
+     */
+    public function store(StoreServiceOrderRequest $request): RedirectResponse
+    {
+        $serviceOrder = DB::transaction(function () use ($request) {
+            $data = $request->validated();
+
+            $customer = Customer::findOrFail($data['customer_id']);
+
+            $device = Device::query()
+                ->where('customer_id', $customer->id)
+                ->findOrFail($data['device_id']);
+
+            $serviceFee = (float) ($data['service_fee'] ?? 0);
+            $sparepartCost = (float) ($data['sparepart_cost'] ?? 0);
+
+            $serviceOrder = ServiceOrder::create([
+                'receipt_code' => $this->generateReceiptCode($device),
+                'customer_id' => $customer->id,
+                'device_id' => $device->id,
+                'service_advisor_id' => $request->user()->id,
+                'technician_id' => $data['technician_id'] ?? null,
+
+                'service_type' => $data['service_type'],
+                'service_location' => $data['service_location'],
+                'complaint' => $data['complaint'],
+
+                'accessories_snapshot' => $device->accessories,
+                'initial_condition_snapshot' => $device->initial_condition,
+
+                'status' => ServiceOrder::STATUS_PEMERIKSAAN,
+                'approval_status' => 'belum_perlu',
+
+                'estimated_cost' => $data['estimated_cost'] ?? null,
+                'service_fee' => $serviceFee,
+                'sparepart_cost' => $sparepartCost,
+                'total_cost' => $serviceFee + $sparepartCost,
+
+                'diagnosis_notes' => $data['diagnosis_notes'] ?? null,
+                'work_notes' => $data['work_notes'] ?? null,
+                'customer_confirmation_notes' => $data['customer_confirmation_notes'] ?? null,
+                'internal_notes' => $data['internal_notes'] ?? null,
+
+                'received_at' => now(),
+            ]);
+
+            ServiceLog::create([
+                'service_order_id' => $serviceOrder->id,
+                'user_id' => $request->user()->id,
+                'actor_type' => 'internal',
+                'old_status' => null,
+                'new_status' => ServiceOrder::STATUS_PEMERIKSAAN,
+                'title' => 'Layanan diterima',
+                'description' => 'Data layanan perbaikan berhasil dibuat dan perangkat masuk tahap pemeriksaan.',
+                'is_customer_visible' => true,
+            ]);
+
+            return $serviceOrder;
+        });
+
+        return redirect()
+            ->route('service-orders.show', $serviceOrder)
+            ->with('success', 'Layanan perbaikan berhasil dibuat.');
+    }
+
+    /**
+     * Menampilkan detail layanan perbaikan.
+     */
+    public function show(ServiceOrder $serviceOrder): View
+    {
+        $serviceOrder->load([
+            'customer',
+            'device',
+            'serviceAdvisor',
+            'technician',
+            'logs.user',
+        ]);
+
+        return view('service_orders.show', [
+            'serviceOrder' => $serviceOrder,
+            'statusOptions' => $this->statusOptions(),
+            'approvalOptions' => $this->approvalOptions(),
+        ]);
+    }
+
+    /**
+     * Menampilkan form edit layanan perbaikan.
+     */
+    public function edit(ServiceOrder $serviceOrder): View
+    {
+        $serviceOrder->load(['customer', 'device']);
+
+        $customers = Customer::query()
+            ->with('devices')
+            ->orderBy('name')
+            ->get();
+
+        $devices = Device::query()
+            ->with('customer')
+            ->latest()
+            ->get();
+
+        $technicians = User::query()
+            ->where('is_active', true)
+            ->whereHas('role', function ($query) {
+                $query->where('name', 'teknisi');
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('service_orders.edit', [
+            'serviceOrder' => $serviceOrder,
+            'customers' => $customers,
+            'devices' => $devices,
+            'technicians' => $technicians,
+            'serviceTypes' => $this->serviceTypes(),
+            'serviceLocations' => $this->serviceLocations(),
+        ]);
+    }
+
+    /**
+     * Memperbarui data layanan perbaikan.
+     */
+    public function update(UpdateServiceOrderRequest $request, ServiceOrder $serviceOrder): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $serviceOrder) {
+            $data = $request->validated();
+
+            $customer = Customer::findOrFail($data['customer_id']);
+
+            $device = Device::query()
+                ->where('customer_id', $customer->id)
+                ->findOrFail($data['device_id']);
+
+            $serviceFee = (float) ($data['service_fee'] ?? 0);
+            $sparepartCost = (float) ($data['sparepart_cost'] ?? 0);
+
+            $serviceOrder->update([
+                'customer_id' => $customer->id,
+                'device_id' => $device->id,
+                'technician_id' => $data['technician_id'] ?? null,
+
+                'service_type' => $data['service_type'],
+                'service_location' => $data['service_location'],
+                'complaint' => $data['complaint'],
+
+                'accessories_snapshot' => $device->accessories,
+                'initial_condition_snapshot' => $device->initial_condition,
+
+                'estimated_cost' => $data['estimated_cost'] ?? null,
+                'service_fee' => $serviceFee,
+                'sparepart_cost' => $sparepartCost,
+                'total_cost' => $serviceFee + $sparepartCost,
+
+                'diagnosis_notes' => $data['diagnosis_notes'] ?? null,
+                'work_notes' => $data['work_notes'] ?? null,
+                'customer_confirmation_notes' => $data['customer_confirmation_notes'] ?? null,
+                'internal_notes' => $data['internal_notes'] ?? null,
+            ]);
+        });
+
+        return redirect()
+            ->route('service-orders.show', $serviceOrder)
+            ->with('success', 'Data layanan perbaikan berhasil diperbarui.');
+    }
+
+    /**
+     * Memperbarui status layanan perbaikan.
+     */
+    public function updateStatus(UpdateServiceOrderStatusRequest $request, ServiceOrder $serviceOrder): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $serviceOrder) {
+            $data = $request->validated();
+
+            $oldStatus = $serviceOrder->status;
+            $newStatus = $data['status'];
+
+            $serviceFee = array_key_exists('service_fee', $data)
+                ? (float) ($data['service_fee'] ?? 0)
+                : (float) $serviceOrder->service_fee;
+
+            $sparepartCost = array_key_exists('sparepart_cost', $data)
+                ? (float) ($data['sparepart_cost'] ?? 0)
+                : (float) $serviceOrder->sparepart_cost;
+
+            $updateData = [
+                'status' => $newStatus,
+                'approval_status' => $data['approval_status'] ?? $serviceOrder->approval_status,
+
+                'estimated_cost' => $data['estimated_cost'] ?? $serviceOrder->estimated_cost,
+                'service_fee' => $serviceFee,
+                'sparepart_cost' => $sparepartCost,
+                'total_cost' => $serviceFee + $sparepartCost,
+
+                'diagnosis_notes' => $data['diagnosis_notes'] ?? $serviceOrder->diagnosis_notes,
+                'work_notes' => $data['work_notes'] ?? $serviceOrder->work_notes,
+                'customer_confirmation_notes' => $data['customer_confirmation_notes'] ?? $serviceOrder->customer_confirmation_notes,
+                'internal_notes' => $data['internal_notes'] ?? $serviceOrder->internal_notes,
+            ];
+
+            if ($newStatus === ServiceOrder::STATUS_DISETUJUI && !$serviceOrder->approved_at) {
+                $updateData['approved_at'] = now();
+            }
+
+            if ($newStatus === ServiceOrder::STATUS_SIAP_DIAMBIL && !$serviceOrder->completed_at) {
+                $updateData['completed_at'] = now();
+            }
+
+            if ($newStatus === ServiceOrder::STATUS_SELESAI) {
+                if (!$serviceOrder->completed_at) {
+                    $updateData['completed_at'] = now();
+                }
+
+                if (!$serviceOrder->picked_up_at) {
+                    $updateData['picked_up_at'] = now();
+                }
+            }
+
+            $serviceOrder->update($updateData);
+
+            ServiceLog::create([
+                'service_order_id' => $serviceOrder->id,
+                'user_id' => $request->user()->id,
+                'actor_type' => 'internal',
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'title' => $data['log_title'],
+                'description' => $data['log_description'] ?? null,
+                'is_customer_visible' => $request->boolean('is_customer_visible'),
+            ]);
+        });
+
+        return redirect()
+            ->route('service-orders.show', $serviceOrder)
+            ->with('success', 'Status layanan berhasil diperbarui.');
+    }
+
+    /**
+     * Menghapus layanan perbaikan menggunakan soft delete.
+     */
+    public function destroy(ServiceOrder $serviceOrder): RedirectResponse
+    {
+        $serviceOrder->delete();
+
+        return redirect()
+            ->route('service-orders.index')
+            ->with('success', 'Data layanan perbaikan berhasil dihapus.');
+    }
+
+    /**
+     * Menampilkan halaman cetak resi / tanda terima layanan.
+     */
+    public function receipt(ServiceOrder $serviceOrder): View
+    {
+        $serviceOrder->load([
+            'customer',
+            'device',
+            'serviceAdvisor',
+            'technician',
+        ]);
+
+        return view('service_orders.receipt', [
+            'serviceOrder' => $serviceOrder,
+        ]);
+    }
+
+    /**
+     * Membuat kode resi otomatis.
+     */
+    private function generateReceiptCode(Device $device): string
+    {
+        $devicePrefix = match ($device->device_type) {
+            'laptop' => 'LTP',
+            'pc' => 'PC',
+            'printer' => 'PRN',
+            default => 'OTH',
+        };
+
+        $baseCode = 'MC-' . $devicePrefix . '-' . now()->format('m-Y') . '-';
+
+        $number = ServiceOrder::withTrashed()
+            ->where('receipt_code', 'like', $baseCode . '%')
+            ->count() + 1;
+
+        do {
+            $receiptCode = $baseCode . str_pad((string) $number, 3, '0', STR_PAD_LEFT);
+            $number++;
+        } while (ServiceOrder::withTrashed()->where('receipt_code', $receiptCode)->exists());
+
+        return $receiptCode;
+    }
+
+    /**
+     * Pilihan jenis layanan.
+     */
+    private function serviceTypes(): array
+    {
+        return [
+            'pemeriksaan' => 'Pemeriksaan',
+            'service' => 'Service',
+            'perbaikan' => 'Perbaikan',
+            'instalasi' => 'Instalasi',
+        ];
+    }
+
+    /**
+     * Pilihan lokasi layanan.
+     */
+    private function serviceLocations(): array
+    {
+        return [
+            'toko' => 'Layanan di Toko',
+            'onsite' => 'Kunjungan / On-site',
+        ];
+    }
+
+    /**
+     * Pilihan status layanan.
+     */
+    private function statusOptions(): array
+    {
+        return [
+            ServiceOrder::STATUS_PEMERIKSAAN => 'Pemeriksaan',
+            ServiceOrder::STATUS_MENUNGGU_PERSETUJUAN => 'Menunggu Persetujuan',
+            ServiceOrder::STATUS_DISETUJUI => 'Disetujui',
+            ServiceOrder::STATUS_PERBAIKAN_SERVIS => 'Perbaikan / Servis',
+            ServiceOrder::STATUS_SIAP_DIAMBIL => 'Siap Diambil',
+            ServiceOrder::STATUS_SELESAI => 'Selesai',
+            ServiceOrder::STATUS_BATAL => 'Batal',
+            ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI => 'Tidak Dapat Diperbaiki',
+        ];
+    }
+
+    /**
+     * Pilihan status persetujuan customer.
+     */
+    private function approvalOptions(): array
+    {
+        return [
+            'belum_perlu' => 'Belum Perlu',
+            'menunggu' => 'Menunggu',
+            'disetujui' => 'Disetujui',
+            'ditolak' => 'Ditolak',
+        ];
+    }
+}
