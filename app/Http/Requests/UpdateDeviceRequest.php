@@ -18,6 +18,11 @@ class UpdateDeviceRequest extends FormRequest
     /**
      * Validasi data perangkat saat diedit.
      */
+    protected function prepareForValidation(): void
+    {
+        $serial = trim((string) $this->input('serial_number'));
+        $this->merge(['serial_number' => $serial === '' ? null : strtoupper($serial)]);
+    }
     public function rules(): array
     {
         return [
@@ -31,7 +36,7 @@ class UpdateDeviceRequest extends FormRequest
 
             'brand' => ['nullable', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'serial_number' => ['nullable', 'string', 'max:255'],
+            'serial_number' => ['nullable', 'string', 'max:255', Rule::unique('devices', 'serial_number')->ignore($this->route('device')?->id)],
 
             'accessories' => ['nullable', 'string', 'max:1000'],
             'initial_condition' => ['nullable', 'string', 'max:1000'],
@@ -54,6 +59,7 @@ class UpdateDeviceRequest extends FormRequest
             'brand.max' => 'Brand perangkat terlalu panjang.',
             'model.max' => 'Model perangkat terlalu panjang.',
             'serial_number.max' => 'Serial number terlalu panjang.',
+            'serial_number.unique' => 'Perangkat dengan nomor seri tersebut sudah terdaftar.',
 
             'accessories.max' => 'Kelengkapan perangkat terlalu panjang.',
             'initial_condition.max' => 'Kondisi awal perangkat terlalu panjang.',

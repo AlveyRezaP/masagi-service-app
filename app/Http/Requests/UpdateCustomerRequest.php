@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Customer;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 use Illuminate\Validation\Rule;
 
 class UpdateCustomerRequest extends FormRequest
@@ -41,7 +43,7 @@ class UpdateCustomerRequest extends FormRequest
             'customer_type' => ['required', Rule::in(['biasa', 'instansi'])],
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^08[0-9]{8,11}$/'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('customers', 'email')->ignore($this->route('customer')?->id)],
             'address' => ['nullable', 'string', 'max:1000'],
 
             'institution_name' => ['nullable', 'string', 'max:255'],
@@ -55,6 +57,20 @@ class UpdateCustomerRequest extends FormRequest
     /**
      * Pesan validasi agar lebih mudah dipahami.
      */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $duplicate = Customer::query()
+                ->whereRaw('LOWER(name) = ?', [strtolower(trim((string) $this->input('name')))])
+                ->where('phone', $this->input('phone'))
+                ->when($this->route('customer'), fn ($query, $customer) => $query->whereKeyNot($customer->id))
+                ->exists();
+
+            if ($duplicate) {
+                $validator->errors()->add('phone', 'Pelanggan dengan nama dan nomor HP yang sama sudah terdaftar.');
+            }
+        });
+    }
     public function messages(): array
     {
         return [
@@ -65,6 +81,7 @@ class UpdateCustomerRequest extends FormRequest
             'phone.regex' => 'Nomor HP harus diawali 08 dan berisi 10 sampai 13 digit.',
             'institution_phone.regex' => 'Nomor HP instansi harus diawali 08 dan berisi 10 sampai 13 digit.',
             'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email pelanggan sudah digunakan.',
         ];
     }
 }

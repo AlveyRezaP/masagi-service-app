@@ -266,6 +266,40 @@ class MasagiCoreTest extends TestCase
             'phone' => '081234567890',
         ]);
     }
+    public function test_duplicate_customer_email_and_device_serial_are_rejected(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $customer = Customer::create([
+            'customer_type' => 'biasa',
+            'name' => 'Pelanggan Duplikat',
+            'phone' => '081234567891',
+            'email' => 'duplikat@masagi.test',
+        ]);
+        Device::create([
+            'customer_id' => $customer->id,
+            'device_type' => 'laptop',
+            'serial_number' => 'SN-DUPLIKAT-1',
+        ]);
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'pelanggan duplikat',
+            'phone' => '+62 812-3456-7891',
+        ])->assertSessionHasErrors('phone');
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'Nama Berbeda',
+            'phone' => '081234567892',
+            'email' => 'duplikat@masagi.test',
+        ])->assertSessionHasErrors('email');
+
+        $this->actingAs($advisor)->post(route('devices.store'), [
+            'customer_id' => $customer->id,
+            'device_type' => 'laptop',
+            'serial_number' => 'sn-duplikat-1',
+        ])->assertSessionHasErrors('serial_number');
+    }
     public function test_whatsapp_url_uses_indonesian_country_code(): void
     {
         $order = $this->makeOrder([
