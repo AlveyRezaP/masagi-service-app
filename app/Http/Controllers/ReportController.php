@@ -36,8 +36,19 @@ class ReportController extends Controller
                     ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI,
                 ])
                 ->count(),
-            'total_revenue' => (clone $summaryQuery)
+            'total_billed_completed' => (clone $summaryQuery)
                 ->where('status', ServiceOrder::STATUS_SELESAI)
+                ->sum('total_cost'),
+            'total_revenue' => (clone $summaryQuery)
+                ->where('payment_status', ServiceOrder::PAYMENT_LUNAS)
+                ->whereNotIn('status', [
+                    ServiceOrder::STATUS_BATAL,
+                    ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+                ])
+                ->sum('amount_paid'),
+            'unpaid_completed_amount' => (clone $summaryQuery)
+                ->where('status', ServiceOrder::STATUS_SELESAI)
+                ->where('payment_status', ServiceOrder::PAYMENT_BELUM_BAYAR)
                 ->sum('total_cost'),
         ];
 
@@ -142,14 +153,47 @@ class ReportController extends Controller
             $rows .= $this->td($this->formatRupiahForExcel($order->service_fee), 'money');
             $rows .= $this->td($this->formatRupiahForExcel($order->sparepart_cost), 'money');
             $rows .= $this->td($this->formatRupiahForExcel($order->total_cost), 'money');
+            $rows .= $this->td($order->paymentStatusLabel(), 'text');
+            $rows .= $this->td($order->paymentMethodLabel(), 'text');
+            $rows .= $this->td($this->formatRupiahForExcel($order->amount_paid), 'money');
+            $rows .= $this->td($this->formatDateTimeForExcel($order->paid_at), 'text');
+            $rows .= $this->td($this->formatRupiahForExcel(max((float) $order->total_cost - (float) $order->amount_paid, 0)), 'money');
             $rows .= '</tr>';
         }
 
         if ($serviceOrders->isEmpty()) {
             $rows .= '<tr>';
-            $rows .= '<td colspan="13" class="empty">Tidak ada data laporan.</td>';
+            $rows .= '<td colspan="18" class="empty">Tidak ada data laporan.</td>';
             $rows .= '</tr>';
         }
+
+        $totalBilledCompleted = $serviceOrders
+            ->where('status', ServiceOrder::STATUS_SELESAI)
+            ->sum('total_cost');
+
+        $totalRevenue = $serviceOrders
+            ->where('payment_status', ServiceOrder::PAYMENT_LUNAS)
+            ->whereNotIn('status', [
+                ServiceOrder::STATUS_BATAL,
+                ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+            ])
+            ->sum('amount_paid');
+
+        $unpaidCompletedAmount = $serviceOrders
+            ->where('status', ServiceOrder::STATUS_SELESAI)
+            ->where('payment_status', ServiceOrder::PAYMENT_BELUM_BAYAR)
+            ->sum('total_cost');
+
+        $summaryRows = '';
+        $summaryRows .= '<tr><td colspan="15" class="summary-label">Total Tagihan Selesai</td>';
+        $summaryRows .= $this->td($this->formatRupiahForExcel($totalBilledCompleted), 'summary-money');
+        $summaryRows .= '<td colspan="2"></td></tr>';
+        $summaryRows .= '<tr><td colspan="15" class="summary-label">Total Pendapatan Diterima</td>';
+        $summaryRows .= $this->td($this->formatRupiahForExcel($totalRevenue), 'summary-money');
+        $summaryRows .= '<td colspan="2"></td></tr>';
+        $summaryRows .= '<tr><td colspan="15" class="summary-label">Sisa Belum Bayar Selesai</td>';
+        $summaryRows .= $this->td($this->formatRupiahForExcel($unpaidCompletedAmount), 'summary-money');
+        $summaryRows .= '<td colspan="2"></td></tr>';
 
         return '
             <!DOCTYPE html>
@@ -215,6 +259,20 @@ class ReportController extends Controller
                         white-space: nowrap;
                     }
 
+                    .summary-label {
+                        text-align: right;
+                        font-weight: bold;
+                        background-color: #e5e7eb;
+                    }
+
+                    .summary-money {
+                        text-align: left;
+                        font-weight: bold;
+                        background-color: #e5e7eb;
+                        mso-number-format:"\\@";
+                        white-space: nowrap;
+                    }
+
                     .empty {
                         text-align: center;
                         color: #666666;
@@ -225,16 +283,16 @@ class ReportController extends Controller
             <body>
                 <table>
                     <tr>
-                        <td colspan="13" class="title">LAPORAN LAYANAN PERBAIKAN MASAGI COMPUTER</td>
+                        <td colspan="18" class="title">LAPORAN LAYANAN PERBAIKAN MASAGI COMPUTER</td>
                     </tr>
                     <tr>
-                        <td colspan="13" class="subtitle">' . $this->e($periodText) . '</td>
+                        <td colspan="18" class="subtitle">' . $this->e($periodText) . '</td>
                     </tr>
                     <tr>
-                        <td colspan="13" class="subtitle">Dibuat pada: ' . $this->e($generatedAt) . '</td>
+                        <td colspan="18" class="subtitle">Dibuat pada: ' . $this->e($generatedAt) . '</td>
                     </tr>
                     <tr>
-                        <td colspan="13" style="border:none;height:10px;"></td>
+                        <td colspan="18" style="border:none;height:10px;"></td>
                     </tr>
                     <tr>
                         <th style="width:50px;">No</th>
@@ -250,8 +308,13 @@ class ReportController extends Controller
                         <th style="width:150px;">Biaya Jasa</th>
                         <th style="width:150px;">Biaya Sparepart</th>
                         <th style="width:150px;">Total Biaya</th>
+                        <th style="width:170px;">Status Pembayaran</th>
+                        <th style="width:170px;">Metode Pembayaran</th>
+                        <th style="width:160px;">Jumlah Dibayar</th>
+                        <th style="width:160px;">Waktu Bayar</th>
+                        <th style="width:160px;">Sisa Belum Bayar</th>
                     </tr>
-                    ' . $rows . '
+                    ' . $rows . $summaryRows . '
                 </table>
             </body>
             </html>
@@ -318,7 +381,7 @@ class ReportController extends Controller
     }
 
     private function formatRupiahForExcel($value): string
-    {
+        {
         return 'Rp ' . number_format((float) $value, 0, ',', '.');
     }
 

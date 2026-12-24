@@ -16,7 +16,7 @@
                 <a href="{{ route('reports.service-orders.export-csv', request()->query()) }}"
                    style="background-color: #047857; color: white;"
                    class="inline-flex items-center px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-widest">
-                    Export CSV
+                    Export Excel
                 </a>
             </div>
         </div>
@@ -175,7 +175,7 @@
                 </div>
 
                 {{-- Ringkasan --}}
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="border rounded-lg p-4">
                         <p class="text-xs text-gray-500 uppercase">Total Layanan</p>
                         <p class="text-2xl font-bold text-gray-900">
@@ -198,9 +198,23 @@
                     </div>
 
                     <div class="border rounded-lg p-4">
-                        <p class="text-xs text-gray-500 uppercase">Total Pendapatan</p>
+                        <p class="text-xs text-gray-500 uppercase">Total Tagihan Selesai</p>
+                        <p class="text-2xl font-bold text-gray-900">
+                            Rp {{ number_format((float) ($summary['total_billed_completed'] ?? 0), 0, ',', '.') }}
+                        </p>
+                    </div>
+
+                    <div class="border rounded-lg p-4">
+                        <p class="text-xs text-gray-500 uppercase">Pendapatan Diterima</p>
                         <p class="text-2xl font-bold text-gray-900">
                             Rp {{ number_format((float) $summary['total_revenue'], 0, ',', '.') }}
+                        </p>
+                    </div>
+
+                    <div class="border rounded-lg p-4">
+                        <p class="text-xs text-gray-500 uppercase">Sisa Belum Bayar Selesai</p>
+                        <p class="text-2xl font-bold text-gray-900">
+                            Rp {{ number_format((float) ($summary['unpaid_completed_amount'] ?? 0), 0, ',', '.') }}
                         </p>
                     </div>
                 </div>
@@ -251,6 +265,9 @@
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Teknisi</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Status</th>
                                 <th class="px-3 py-2 text-right text-xs font-semibold text-gray-700 border">Total Biaya</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Status Pembayaran</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-700 border">Jumlah Dibayar</th>
+                                <th class="px-3 py-2 text-right text-xs font-semibold text-gray-700 border">Sisa Belum Bayar</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -312,10 +329,27 @@
                                     <td class="px-3 py-2 text-xs text-gray-700 border text-right">
                                         Rp {{ number_format((float) ($order->total_cost ?? 0), 0, ',', '.') }}
                                     </td>
+
+                                    <td class="px-3 py-2 text-xs text-gray-700 border">
+                                        <div class="font-semibold">
+                                            {{ $order->paymentStatusLabel() }}
+                                        </div>
+                                        <div class="text-gray-500">
+                                            {{ $order->paymentMethodLabel() }}
+                                        </div>
+                                    </td>
+
+                                    <td class="px-3 py-2 text-xs text-gray-700 border text-right">
+                                        Rp {{ number_format((float) ($order->amount_paid ?? 0), 0, ',', '.') }}
+                                    </td>
+
+                                    <td class="px-3 py-2 text-xs text-gray-700 border text-right">
+                                        Rp {{ number_format(max((float) ($order->total_cost ?? 0) - (float) ($order->amount_paid ?? 0), 0), 0, ',', '.') }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="px-3 py-6 text-center text-sm text-gray-500 border">
+                                    <td colspan="12" class="px-3 py-6 text-center text-sm text-gray-500 border">
                                         Data laporan tidak ditemukan.
                                     </td>
                                 </tr>
@@ -326,10 +360,28 @@
                             <tfoot class="bg-gray-100">
                                 <tr>
                                     <td colspan="8" class="px-3 py-2 text-right text-xs font-bold text-gray-700 border">
-                                        Total Pendapatan Selesai
+                                        Total Tagihan Selesai
+                                    </td>
+                                    <td class="px-3 py-2 text-right text-xs font-bold text-gray-900 border">
+                                        Rp {{ number_format((float) ($summary['total_billed_completed'] ?? 0), 0, ',', '.') }}
+                                    </td>
+                                    <td colspan="3" class="px-3 py-2 border"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="10" class="px-3 py-2 text-right text-xs font-bold text-gray-700 border">
+                                        Total Pendapatan Diterima
                                     </td>
                                     <td class="px-3 py-2 text-right text-xs font-bold text-gray-900 border">
                                         Rp {{ number_format((float) $summary['total_revenue'], 0, ',', '.') }}
+                                    </td>
+                                    <td class="px-3 py-2 border"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="11" class="px-3 py-2 text-right text-xs font-bold text-gray-700 border">
+                                        Sisa Belum Bayar Selesai
+                                    </td>
+                                    <td class="px-3 py-2 text-right text-xs font-bold text-gray-900 border">
+                                        Rp {{ number_format((float) ($summary['unpaid_completed_amount'] ?? 0), 0, ',', '.') }}
                                     </td>
                                 </tr>
                             </tfoot>

@@ -60,9 +60,13 @@
                 </div>
 
                 <div class="bg-white border border-gray-200 shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Pendapatan Selesai</p>
+                    <p class="text-sm text-gray-500">Pendapatan Diterima</p>
                     <p class="mt-2 text-2xl font-bold text-gray-900">
                         Rp {{ number_format($totalRevenue ?? 0, 0, ',', '.') }}
+                    </p>
+                    <p class="mt-2 text-xs text-gray-500">
+                        Tagihan selesai Rp {{ number_format($completedBilledAmount ?? 0, 0, ',', '.') }} ·
+                        Belum bayar Rp {{ number_format($unpaidCompletedAmount ?? 0, 0, ',', '.') }}
                     </p>
                 </div>
             </div>
@@ -228,7 +232,7 @@
                             Catatan Sistem
                         </p>
                         <p class="text-sm text-gray-600 mt-1">
-                            Dashboard ini menampilkan ringkasan data customer, perangkat, layanan, status perbaikan, pendapatan dari layanan yang selesai, serta akses cepat menuju laporan layanan.
+                            Dashboard ini menampilkan ringkasan data customer, perangkat, layanan, status perbaikan, pendapatan yang sudah diterima dari pembayaran Lunas, serta akses cepat menuju laporan layanan.
                         </p>
                     </div>
                 </div>

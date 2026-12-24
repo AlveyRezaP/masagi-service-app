@@ -60,7 +60,18 @@ class DashboardController extends Controller
             ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI,
         ])->count();
 
-        $totalRevenue = ServiceOrder::where('status', ServiceOrder::STATUS_SELESAI)
+        $totalRevenue = ServiceOrder::where('payment_status', ServiceOrder::PAYMENT_LUNAS)
+            ->whereNotIn('status', [
+                ServiceOrder::STATUS_BATAL,
+                ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+            ])
+            ->sum('amount_paid');
+
+        $completedBilledAmount = ServiceOrder::where('status', ServiceOrder::STATUS_SELESAI)
+            ->sum('total_cost');
+
+        $unpaidCompletedAmount = ServiceOrder::where('status', ServiceOrder::STATUS_SELESAI)
+            ->where('payment_status', ServiceOrder::PAYMENT_BELUM_BAYAR)
             ->sum('total_cost');
 
         $recentServiceOrders = ServiceOrder::with(['customer', 'device', 'technician'])
@@ -78,6 +89,8 @@ class DashboardController extends Controller
             'completedServiceOrders' => $completedServiceOrders,
             'canceledServiceOrders' => $canceledServiceOrders,
             'totalRevenue' => $totalRevenue,
+            'completedBilledAmount' => $completedBilledAmount,
+            'unpaidCompletedAmount' => $unpaidCompletedAmount,
             'recentServiceOrders' => $recentServiceOrders,
         ]);
     }
