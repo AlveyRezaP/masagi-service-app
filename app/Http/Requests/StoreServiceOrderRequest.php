@@ -32,9 +32,9 @@ class StoreServiceOrderRequest extends FormRequest
             'service_type' => ['required', 'string', Rule::in(['pemeriksaan', 'service', 'perbaikan', 'instalasi'])],
             'service_location' => ['required', 'string', Rule::in(['toko', 'onsite'])],
             'complaint' => ['required', 'string', 'max:2000'],
-            'estimated_cost' => ['nullable', 'numeric', 'min:0'],
-            'service_fee' => ['nullable', 'numeric', 'min:0'],
-            'sparepart_cost' => ['nullable', 'numeric', 'min:0'],
+            'estimated_cost' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
+            'service_fee' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
+            'sparepart_cost' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],
             'diagnosis_notes' => ['nullable', 'string', 'max:2000'],
             'work_notes' => ['nullable', 'string', 'max:2000'],
             'customer_confirmation_notes' => ['nullable', 'string', 'max:2000'],
@@ -64,12 +64,15 @@ class StoreServiceOrderRequest extends FormRequest
 
             'estimated_cost.numeric' => 'Estimasi biaya harus berupa angka.',
             'estimated_cost.min' => 'Estimasi biaya tidak boleh kurang dari 0.',
+            'estimated_cost.max' => 'Estimasi biaya maksimal Rp999.999.999,99.',
 
             'service_fee.numeric' => 'Biaya jasa harus berupa angka.',
             'service_fee.min' => 'Biaya jasa tidak boleh kurang dari 0.',
+            'service_fee.max' => 'Biaya jasa maksimal Rp999.999.999,99.',
 
             'sparepart_cost.numeric' => 'Biaya sparepart harus berupa angka.',
             'sparepart_cost.min' => 'Biaya sparepart tidak boleh kurang dari 0.',
+            'sparepart_cost.max' => 'Biaya suku cadang maksimal Rp999.999.999,99.',
         ];
     }
 }

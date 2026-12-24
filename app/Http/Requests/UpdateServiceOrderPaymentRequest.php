@@ -31,6 +31,7 @@ class UpdateServiceOrderPaymentRequest extends FormRequest
                 'required_if:payment_status,lunas',
                 'numeric',
                 'gt:0',
+                'max:999999999.99',
             ],
             'paid_at' => [
                 'nullable',
@@ -99,6 +100,7 @@ class UpdateServiceOrderPaymentRequest extends FormRequest
             'payment_method.required_if' => 'Metode pembayaran wajib dipilih bila statusnya Lunas.',
             'amount_paid.required_if' => 'Jumlah dibayar wajib diisi bila statusnya Lunas.',
             'amount_paid.gt' => 'Jumlah dibayar harus lebih dari Rp0.',
+            'amount_paid.max' => 'Jumlah dibayar maksimal Rp999.999.999,99.',
             'paid_at.before_or_equal' => 'Waktu pembayaran tidak boleh melebihi waktu sekarang.',
         ];
     }

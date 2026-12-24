@@ -326,6 +326,17 @@ class MasagiCoreTest extends TestCase
             'institution_phone' => null,
         ]);
     }
+    public function test_cost_values_have_a_maximum_limit(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $order = $this->makeOrder();
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_PEMERIKSAAN,
+            'service_fee' => 1000000000,
+            'log_title' => 'Biaya terlalu besar',
+        ])->assertSessionHasErrors('service_fee');
+    }
     public function test_whatsapp_url_uses_indonesian_country_code(): void
     {
         $order = $this->makeOrder([
