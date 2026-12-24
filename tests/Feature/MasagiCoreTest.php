@@ -245,6 +245,27 @@ class MasagiCoreTest extends TestCase
             ->assertSee('600.000');
     }
 
+    public function test_customer_phone_is_normalized_and_validated(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'Nomor Salah',
+            'phone' => 'abc',
+        ])->assertSessionHasErrors('phone');
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'Nomor Benar',
+            'phone' => '+62 812-3456-7890',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('customers', [
+            'name' => 'Nomor Benar',
+            'phone' => '081234567890',
+        ]);
+    }
     public function test_whatsapp_url_uses_indonesian_country_code(): void
     {
         $order = $this->makeOrder([
