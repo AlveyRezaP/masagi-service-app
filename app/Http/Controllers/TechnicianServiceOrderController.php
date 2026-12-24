@@ -37,7 +37,11 @@ class TechnicianServiceOrderController extends Controller
 
         return view('technician.service_orders.show', [
             'serviceOrder' => $serviceOrder,
-            'statusOptions' => $this->statusOptions(),
+            'statusOptions' => array_filter(
+                $this->statusOptions(),
+                fn ($label, $value) => $serviceOrder->canTransitionTo($value),
+                ARRAY_FILTER_USE_BOTH
+            ),
             'approvalStatusOptions' => $this->approvalStatusOptions(),
         ]);
     }
@@ -48,13 +52,20 @@ class TechnicianServiceOrderController extends Controller
 
         $data = $request->validated();
 
+        if (! $serviceOrder->canTransitionTo($data['status'])) {
+            return back()->withErrors([
+                'status' => 'Perpindahan status tidak diperbolehkan dari status saat ini.',
+            ])->withInput();
+        }
+
         $oldStatus = $serviceOrder->status;
+        $newStatus = $data['status'];
 
         $serviceFee = $data['service_fee'] ?? $serviceOrder->service_fee ?? 0;
         $sparepartCost = $data['sparepart_cost'] ?? $serviceOrder->sparepart_cost ?? 0;
 
-        $serviceOrder->update([
-            'status' => $data['status'],
+        $updateData = [
+            'status' => $newStatus,
             'approval_status' => $data['approval_status'] ?? $serviceOrder->approval_status,
             'estimated_cost' => $data['estimated_cost'] ?? $serviceOrder->estimated_cost,
             'service_fee' => $serviceFee,
@@ -64,14 +75,34 @@ class TechnicianServiceOrderController extends Controller
             'work_notes' => $data['work_notes'] ?? $serviceOrder->work_notes,
             'customer_confirmation_notes' => $data['customer_confirmation_notes'] ?? $serviceOrder->customer_confirmation_notes,
             'internal_notes' => $data['internal_notes'] ?? $serviceOrder->internal_notes,
-        ]);
+        ];
+
+        if ($newStatus === ServiceOrder::STATUS_DISETUJUI && ! $serviceOrder->approved_at) {
+            $updateData['approved_at'] = now();
+        }
+
+        if ($newStatus === ServiceOrder::STATUS_SIAP_DIAMBIL && ! $serviceOrder->completed_at) {
+            $updateData['completed_at'] = now();
+        }
+
+        if ($newStatus === ServiceOrder::STATUS_SELESAI) {
+            if (! $serviceOrder->completed_at) {
+                $updateData['completed_at'] = now();
+            }
+
+            if (! $serviceOrder->picked_up_at) {
+                $updateData['picked_up_at'] = now();
+            }
+        }
+
+        $serviceOrder->update($updateData);
 
         ServiceLog::create([
             'service_order_id' => $serviceOrder->id,
             'user_id' => auth()->id(),
             'actor_type' => auth()->user()->role?->name ?? 'teknisi',
             'old_status' => $oldStatus,
-            'new_status' => $data['status'],
+            'new_status' => $newStatus,
             'title' => $data['log_title'],
             'description' => $data['log_description'] ?? null,
             'is_customer_visible' => $request->boolean('is_customer_visible'),

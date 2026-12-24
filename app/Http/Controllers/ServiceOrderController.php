@@ -172,7 +172,11 @@ class ServiceOrderController extends Controller
 
         return view('service_orders.show', [
             'serviceOrder' => $serviceOrder,
-            'statusOptions' => $this->statusOptions(),
+            'statusOptions' => array_filter(
+                $this->statusOptions(),
+                fn ($label, $value) => $serviceOrder->canTransitionTo($value),
+                ARRAY_FILTER_USE_BOTH
+            ),
             'approvalOptions' => $this->approvalOptions(),
         ]);
     }
@@ -263,9 +267,15 @@ class ServiceOrderController extends Controller
      */
     public function updateStatus(UpdateServiceOrderStatusRequest $request, ServiceOrder $serviceOrder): RedirectResponse
     {
-        DB::transaction(function () use ($request, $serviceOrder) {
-            $data = $request->validated();
+        $data = $request->validated();
 
+        if (! $serviceOrder->canTransitionTo($data['status'])) {
+            return back()->withErrors([
+                'status' => 'Perpindahan status tidak diperbolehkan dari status saat ini.',
+            ])->withInput();
+        }
+
+        DB::transaction(function () use ($request, $serviceOrder, $data) {
             $oldStatus = $serviceOrder->status;
             $newStatus = $data['status'];
 

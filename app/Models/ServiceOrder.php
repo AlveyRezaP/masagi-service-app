@@ -133,6 +133,52 @@ class ServiceOrder extends Model
     }
 
     /**
+     * Aturan perpindahan status layanan yang diperbolehkan.
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this->status) {
+            self::STATUS_PEMERIKSAAN => [
+                self::STATUS_MENUNGGU_PERSETUJUAN,
+                self::STATUS_BATAL,
+                self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+            ],
+            self::STATUS_MENUNGGU_PERSETUJUAN => [
+                self::STATUS_DISETUJUI,
+                self::STATUS_PEMERIKSAAN,
+                self::STATUS_BATAL,
+            ],
+            self::STATUS_DISETUJUI => [
+                self::STATUS_PERBAIKAN_SERVIS,
+                self::STATUS_BATAL,
+            ],
+            self::STATUS_PERBAIKAN_SERVIS => [
+                self::STATUS_MENUNGGU_PERSETUJUAN,
+                self::STATUS_SIAP_DIAMBIL,
+                self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+                self::STATUS_BATAL,
+            ],
+            self::STATUS_SIAP_DIAMBIL => [
+                self::STATUS_SELESAI,
+            ],
+            self::STATUS_BATAL,
+            self::STATUS_TIDAK_DAPAT_DIPERBAIKI => [
+                self::STATUS_SIAP_DIAMBIL,
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Mengecek apakah status boleh berpindah ke status tujuan.
+     */
+    public function canTransitionTo(string $newStatus): bool
+    {
+        return $newStatus === $this->status
+            || in_array($newStatus, $this->allowedTransitions(), true);
+    }
+
+    /**
      * Mengecek apakah layanan sedang menunggu persetujuan customer.
      */
     public function isWaitingApproval(): bool
