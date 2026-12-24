@@ -53,6 +53,13 @@
 
             {{-- Filter --}}
             <div class="no-print bg-white shadow sm:rounded-lg p-6">
+                @if ($errors->any())
+                    <div class="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-700">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
                 <form method="GET" action="{{ route('reports.service-orders') }}" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
@@ -140,7 +147,14 @@
                                 @endforeach
                             </select>
                         </div>
-                    </div>
+                        <div>
+                            <label for="payment_status" class="block text-sm font-medium text-gray-700">Status Pembayaran</label>
+                            <select id="payment_status" name="payment_status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                                <option value="">Semua Pembayaran</option>
+                                <option value="belum_bayar" @selected(($filters['payment_status'] ?? '') === 'belum_bayar')>Belum Bayar</option>
+                                <option value="lunas" @selected(($filters['payment_status'] ?? '') === 'lunas')>Lunas</option>
+                            </select>
+                        </div>                    </div>
 
                     <div class="flex flex-wrap gap-2">
                         <button type="submit"
@@ -285,7 +299,7 @@
 
                                 <tr>
                                     <td class="px-3 py-2 text-xs text-gray-700 border">
-                                        {{ $loop->iteration }}
+                                        {{ $serviceOrders->firstItem() + $loop->index }}
                                     </td>
 
                                     <td class="px-3 py-2 text-xs text-gray-700 border">
@@ -387,6 +401,7 @@
                             </tfoot>
                         @endif
                     </table>
+                    <div class="no-print mt-4">{{ $serviceOrders->links() }}</div>
                 </div>
 
                 {{-- Tanda Tangan --}}

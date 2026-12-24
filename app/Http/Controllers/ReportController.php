@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ServiceOrder;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
@@ -15,12 +16,13 @@ class ReportController extends Controller
      */
     public function serviceOrders(Request $request): View
     {
+        $this->validateFilters($request);
         $query = $this->filteredServiceOrderQuery($request);
 
         $serviceOrders = (clone $query)
             ->latest('received_at')
             ->latest('created_at')
-            ->get();
+            ->paginate(10)->withQueryString();
 
         $summaryQuery = clone $query;
 
@@ -74,6 +76,7 @@ class ReportController extends Controller
                 'service_type',
                 'service_location',
                 'technician_id',
+            'payment_status',
             ]),
         ]);
     }
@@ -86,6 +89,7 @@ class ReportController extends Controller
      */
     public function exportServiceOrdersCsv(Request $request): Response
     {
+        $this->validateFilters($request);
         $serviceOrders = $this->filteredServiceOrderQuery($request)
             ->latest('received_at')
             ->latest('created_at')
@@ -107,6 +111,20 @@ class ReportController extends Controller
     /**
      * Query laporan layanan berdasarkan filter.
      */
+    private function validateFilters(Request $request): void
+    {
+        $request->validate([
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'status' => ['nullable', Rule::in(array_keys($this->statusOptions()))],
+            'service_type' => ['nullable', Rule::in(array_keys($this->serviceTypes()))],
+            'service_location' => ['nullable', Rule::in(array_keys($this->serviceLocations()))],
+            'technician_id' => ['nullable', 'integer', 'exists:users,id'],
+            'payment_status' => ['nullable', Rule::in(['belum_bayar', 'lunas'])],
+        ], [
+            'date_to.after_or_equal' => 'Tanggal sampai tidak boleh sebelum tanggal dari.',
+        ]);
+    }
     private function filteredServiceOrderQuery(Request $request)
     {
         return ServiceOrder::query()
@@ -128,6 +146,9 @@ class ReportController extends Controller
             })
             ->when($request->filled('technician_id'), function ($query) use ($request) {
                 $query->where('technician_id', $request->technician_id);
+            })
+            ->when($request->filled('payment_status'), function ($query) use ($request) {
+                $query->where('payment_status', $request->payment_status);
             });
     }
 

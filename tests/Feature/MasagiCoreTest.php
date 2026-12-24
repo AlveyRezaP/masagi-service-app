@@ -350,4 +350,23 @@ class MasagiCoreTest extends TestCase
         $this->assertStringStartsWith('https://wa.me/62812345678', $url);
         $this->assertStringContainsString(rawurlencode($order->receipt_code), $url);
     }
+    public function test_report_filters_are_validated_and_paginated(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $this->actingAs($admin)->get(route('reports.service-orders', [
+            'date_from' => '2026-12-25', 'date_to' => '2026-12-24',
+        ]))->assertSessionHasErrors('date_to');
+        $this->actingAs($admin)->get(route('reports.service-orders', [
+            'payment_status' => 'sebagian',
+        ]))->assertSessionHasErrors('payment_status');
+            foreach (range(1, 11) as $i) {
+            $this->makeOrder(['payment_status' => 'lunas']);
+        }
+        $response = $this->actingAs($admin)->get(route('reports.service-orders', [
+            'payment_status' => 'lunas',
+        ]));
+        $response->assertOk();
+        $orders = $response->viewData('serviceOrders');
+        $this->assertSame(10, $orders->count());
+        $this->assertSame(11, $orders->total());    }
 }
