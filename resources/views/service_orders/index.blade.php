@@ -47,6 +47,7 @@
                             </p>
                         </div>
 
+                        @if (auth()->user()->hasRole('super_admin'))<a href="{{ route('service-orders.index', ['trashed' => $trashed ? 0 : 1]) }}" class="text-sm font-semibold text-gray-600">{{ $trashed ? 'Daftar Aktif' : 'Data Terhapus' }}</a>@endif
                         <a href="{{ route('service-orders.create') }}"
                            class="inline-flex items-center justify-center px-4 py-2 bg-gray-900 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
                             Tambah Layanan
@@ -160,7 +161,7 @@
 
                                         <td class="px-4 py-3">
                                             <div class="flex justify-end items-center gap-3">
-                                                <a href="{{ route('service-orders.show', $serviceOrder) }}"
+                                                @if ($trashed)<form method="POST" action="{{ route('service-orders.restore', $serviceOrder->id) }}">@csrf<button type="submit" class="text-sm font-semibold text-green-600">Pulihkan</button></form>@else<a href="{{ route('service-orders.show', $serviceOrder) }}"
                                                    class="text-sm font-semibold text-indigo-600 hover:text-indigo-900">
                                                     Detail
                                                 </a>
@@ -178,9 +179,9 @@
 
                                                     <button type="submit"
                                                             class="text-sm font-semibold text-red-600 hover:text-red-900">
-                                                        Hapus
+                                                        `Hapus
                                                     </button>
-                                                </form>
+                                                </form> @endif
                                             </div>
                                         </td>
                                     </tr>

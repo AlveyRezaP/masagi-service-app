@@ -28,8 +28,10 @@ class ServiceOrderController extends Controller
     {
         $search = $request->input('search');
         $status = $request->input('status');
+        $trashed = $request->boolean('trashed') && $request->user()->hasRole('super_admin');
 
         $serviceOrders = ServiceOrder::query()
+            ->when($trashed, fn ($query) => $query->onlyTrashed())
             ->with(['customer', 'device', 'serviceAdvisor', 'technician'])
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
@@ -58,6 +60,7 @@ class ServiceOrderController extends Controller
             'search' => $search,
             'status' => $status,
             'statusOptions' => $this->statusOptions(),
+            'trashed' => $trashed,
         ]);
     }
 
@@ -447,12 +450,29 @@ class ServiceOrderController extends Controller
      */
     public function destroy(ServiceOrder $serviceOrder): RedirectResponse
     {
+        if (! auth()->user()->hasRole(['super_admin', 'kepala_toko'])) {
+            return redirect()->route('service-orders.index')->with('error', 'Hanya Super Admin atau Kepala Toko yang dapat menghapus layanan.');
+        }
+
+        if (! in_array($serviceOrder->status, [ServiceOrder::STATUS_PEMERIKSAAN, ServiceOrder::STATUS_BATAL, ServiceOrder::STATUS_TIDAK_DAPAT_DIPERBAIKI], true) || $serviceOrder->payment_status === 'lunas') {
+            return redirect()->route('service-orders.index')->with('error', 'Layanan yang sedang berjalan, selesai, atau sudah lunas tidak dapat dihapus.');
+        }
+
         ActivityLog::record('deleted', $serviceOrder, $serviceOrder->receipt_code);
         $serviceOrder->delete();
 
         return redirect()
             ->route('service-orders.index')
             ->with('success', 'Data layanan perbaikan berhasil dihapus.');
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        abort_unless(auth()->user()->hasRole('super_admin'), 403);
+        $serviceOrder = ServiceOrder::onlyTrashed()->findOrFail($id);
+        $serviceOrder->restore();
+        ActivityLog::record('restored', $serviceOrder, $serviceOrder->receipt_code);
+        return redirect()->route('service-orders.index')->with('success', 'Data layanan berhasil dipulihkan.');
     }
 
     /**

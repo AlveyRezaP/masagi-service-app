@@ -146,6 +146,7 @@ Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advis
         ->name('service-orders.options.customers');
     Route::get('/service-orders/options/devices', [ServiceOrderController::class, 'deviceOptions'])
         ->name('service-orders.options.devices');
+    Route::post('/service-orders/{id}/restore', [ServiceOrderController::class, 'restore'])->name('service-orders.restore');
     Route::resource('service-orders', ServiceOrderController::class);
 
     Route::patch('/service-orders/{serviceOrder}/status', [ServiceOrderController::class, 'updateStatus'])

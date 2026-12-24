@@ -439,4 +439,24 @@ class MasagiCoreTest extends TestCase
 
         $this->assertSame('Keluhan awal', $order->fresh()->complaint);
     }
+
+    public function test_service_order_delete_rules_and_restore(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $advisor = $this->makeUser('service_advisor');
+        $running = $this->makeOrder(['status' => ServiceOrder::STATUS_PERBAIKAN_SERVIS]);
+        $early = $this->makeOrder(['status' => ServiceOrder::STATUS_PEMERIKSAAN]);
+
+        $this->actingAs($advisor)->delete(route('service-orders.destroy', $early))->assertSessionHas('error');
+        $this->assertNotSoftDeleted($early);
+
+        $this->actingAs($admin)->delete(route('service-orders.destroy', $running))->assertSessionHas('error');
+        $this->assertNotSoftDeleted($running);
+
+        $this->actingAs($admin)->delete(route('service-orders.destroy', $early));
+        $this->assertSoftDeleted($early);
+
+        $this->actingAs($admin)->post(route('service-orders.restore', $early->id));
+        $this->assertNotSoftDeleted($early->fresh());
+    }
 }
