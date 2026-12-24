@@ -369,4 +369,16 @@ class MasagiCoreTest extends TestCase
         $orders = $response->viewData('serviceOrders');
         $this->assertSame(10, $orders->count());
         $this->assertSame(11, $orders->total());    }
+    public function test_report_export_is_real_csv(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $order = $this->makeOrder(['payment_status' => 'lunas']);
+        $response = $this->actingAs($admin)->get(route('reports.service-orders.export-csv'));
+        $response->assertOk();
+        $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('.csv', $response->headers->get('Content-Disposition'));
+        $response->assertSee('"Kode Resi";Pelanggan', false);
+        $response->assertSee($order->receipt_code, false);
+        $response->assertDontSee('<table', false);
+    }
 }

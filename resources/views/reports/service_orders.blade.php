@@ -16,7 +16,7 @@
                 <a href="{{ route('reports.service-orders.export-csv', request()->query()) }}"
                    style="background-color: #047857; color: white;"
                    class="inline-flex items-center px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-widest">
-                    Export Excel
+                    Export CSV
                 </a>
             </div>
         </div>
