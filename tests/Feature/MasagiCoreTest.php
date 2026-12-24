@@ -1,0 +1,261 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Customer;
+use App\Models\Device;
+use App\Models\Role;
+use App\Models\ServiceLog;
+use App\Models\ServiceOrder;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MasagiCoreTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $counter = 0;
+
+    private function makeUser(string $roleName): User
+    {
+        $this->counter++;
+        $role = Role::firstOrCreate(
+            ['name' => $roleName],
+            ['label' => ucwords(str_replace('_', ' ', $roleName))]
+        );
+
+        return User::create([
+            'role_id' => $role->id,
+            'name' => 'Pengguna '.$this->counter,
+            'email' => 'pengguna'.$this->counter.'@masagi.test',
+            'password' => 'password',
+            'is_active' => true,
+        ]);
+    }
+
+    private function makeOrder(array $overrides = []): ServiceOrder
+    {
+        $this->counter++;
+        $customer = Customer::create([
+            'customer_type' => 'biasa',
+            'name' => 'Customer '.$this->counter,
+            'phone' => '0812345678'.$this->counter,
+        ]);
+        $device = Device::create([
+            'customer_id' => $customer->id,
+            'device_type' => 'laptop',
+            'brand' => 'ASUS',
+            'model' => 'ROG',
+        ]);
+
+        return ServiceOrder::create(array_merge([
+            'receipt_code' => 'MC-LTP-12-2026-'.str_pad((string) $this->counter, 3, '0', STR_PAD_LEFT),
+            'customer_id' => $customer->id,
+            'device_id' => $device->id,
+            'service_type' => 'pemeriksaan',
+            'service_location' => 'toko',
+            'complaint' => 'Perangkat tidak menyala.',
+            'status' => ServiceOrder::STATUS_PEMERIKSAAN,
+            'approval_status' => 'belum_perlu',
+            'estimated_cost' => 300000,
+            'service_fee' => 0,
+            'sparepart_cost' => 0,
+            'total_cost' => 0,
+            'payment_status' => 'belum_bayar',
+            'amount_paid' => 0,
+            'received_at' => now(),
+        ], $overrides));
+    }
+
+    public function test_root_redirects_to_tracking_and_guest_cannot_open_dashboard(): void
+    {
+        $this->get('/')->assertRedirect(route('tracking.index'));
+        $this->get('/dashboard')->assertRedirect(route('login'));
+    }
+
+    public function test_role_restrictions_are_enforced(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $technician = $this->makeUser('teknisi');
+
+        $this->actingAs($advisor)->get(route('users.index'))->assertRedirect(route('dashboard'));
+        $this->actingAs($technician)->get(route('service-orders.index'))->assertRedirect(route('technician.service-orders.index'));
+    }
+
+    public function test_tracking_requires_correct_phone_and_hides_internal_logs(): void
+    {
+        $order = $this->makeOrder([
+            'status' => ServiceOrder::STATUS_MENUNGGU_PERSETUJUAN,
+        ]);
+        ServiceLog::create([
+            'service_order_id' => $order->id,
+            'actor_type' => 'internal',
+            'old_status' => $order->status,
+            'new_status' => $order->status,
+            'title' => 'Catatan rahasia internal',
+            'description' => 'Tidak boleh tampil ke customer.',
+            'is_customer_visible' => false,
+        ]);
+
+        $this->post(route('tracking.search'), [
+            'receipt_code' => $order->receipt_code,
+            'phone' => '089999999999',
+        ])->assertSessionHasErrors('receipt_code');
+
+        $this->post(route('tracking.search'), [
+            'receipt_code' => $order->receipt_code,
+            'phone' => $order->customer->phone,
+        ])->assertOk()
+            ->assertSee($order->receipt_code)
+            ->assertSee('300.000')
+            ->assertDontSee('Catatan rahasia internal');
+    }
+
+    public function test_status_transition_and_approval_status_are_synchronized(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $order = $this->makeOrder();
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_SELESAI,
+            'log_title' => 'Lompat status',
+        ])->assertSessionHasErrors('status');
+        $this->assertSame(ServiceOrder::STATUS_PEMERIKSAAN, $order->fresh()->status);
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_MENUNGGU_PERSETUJUAN,
+            'log_title' => 'Menunggu persetujuan',
+        ])->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(ServiceOrder::STATUS_MENUNGGU_PERSETUJUAN, $order->status);
+        $this->assertSame('menunggu', $order->approval_status);
+    }
+
+    public function test_payment_must_equal_total_cost(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $order = $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+            'service_fee' => 300000,
+            'total_cost' => 300000,
+        ]);
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-payment', $order), [
+            'payment_status' => 'lunas',
+            'payment_method' => 'transfer',
+            'amount_paid' => 299999,
+            'paid_at' => now()->subMinute()->format('Y-m-d H:i:s'),
+        ])->assertSessionHasErrors('amount_paid');
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-payment', $order), [
+            'payment_status' => 'lunas',
+            'payment_method' => 'transfer',
+            'amount_paid' => 300000,
+            'paid_at' => now()->subMinute()->format('Y-m-d H:i:s'),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('lunas', $order->fresh()->payment_status);
+        $this->assertEquals(300000, (float) $order->fresh()->amount_paid);
+    }
+    public function test_cost_change_after_payment_resets_payment_status(): void
+    {
+        $order = $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+            'service_fee' => 300000,
+            'total_cost' => 300000,
+            'payment_status' => 'lunas',
+            'payment_method' => 'transfer',
+            'amount_paid' => 300000,
+            'paid_at' => now()->subMinute(),
+        ]);
+
+        $order->update([
+            'service_fee' => 310000,
+            'total_cost' => 310000,
+        ]);
+        $order->refresh();
+
+        $this->assertSame('belum_bayar', $order->payment_status);
+        $this->assertEquals(0, (float) $order->amount_paid);
+        $this->assertNull($order->payment_method);
+        $this->assertNull($order->paid_at);
+        $this->assertDatabaseHas('service_logs', [
+            'service_order_id' => $order->id,
+            'title' => 'Pembayaran dikembalikan ke Belum Bayar',
+            'is_customer_visible' => false,
+        ]);
+    }
+
+    public function test_completed_status_correction_requires_admin_and_reason(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $advisor = $this->makeUser('service_advisor');
+        $order = $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SELESAI,
+            'picked_up_at' => now(),
+        ]);
+
+        $this->actingAs($advisor)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+            'log_title' => 'Koreksi status',
+            'log_description' => 'Salah klik selesai.',
+        ])->assertSessionHasErrors('status');
+
+        $this->actingAs($admin)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+            'log_title' => 'Koreksi status',
+        ])->assertSessionHasErrors('log_description');
+
+        $this->actingAs($admin)->patch(route('service-orders.update-status', $order), [
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+            'log_title' => 'Koreksi status',
+            'log_description' => 'Salah klik selesai.',
+        ])->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(ServiceOrder::STATUS_SIAP_DIAMBIL, $order->status);
+        $this->assertNull($order->picked_up_at);
+    }
+
+    public function test_report_revenue_uses_paid_amount_only(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SELESAI,
+            'service_fee' => 300000,
+            'total_cost' => 300000,
+            'payment_status' => 'lunas',
+            'payment_method' => 'transfer',
+            'amount_paid' => 300000,
+            'paid_at' => now(),
+        ]);
+        $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SELESAI,
+            'service_fee' => 600000,
+            'total_cost' => 600000,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('reports.service-orders'))
+            ->assertOk()
+            ->assertSee('900.000')
+            ->assertSee('300.000')
+            ->assertSee('600.000');
+    }
+
+    public function test_whatsapp_url_uses_indonesian_country_code(): void
+    {
+        $order = $this->makeOrder([
+            'status' => ServiceOrder::STATUS_SIAP_DIAMBIL,
+        ]);
+        $order->load('customer');
+
+        $url = $order->whatsappUrl();
+
+        $this->assertNotNull($url);
+        $this->assertStringStartsWith('https://wa.me/62812345678', $url);
+        $this->assertStringContainsString(rawurlencode($order->receipt_code), $url);
+    }
+}

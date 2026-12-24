@@ -371,7 +371,7 @@ class ServiceOrderController extends Controller
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($request, $serviceOrder, $data, $isCompletedCorrection) {
+        DB::transaction(function () use ($request, $serviceOrder, $data) {
             $isPaid = $data['payment_status'] === ServiceOrder::PAYMENT_LUNAS;
 
             $serviceOrder->update([
