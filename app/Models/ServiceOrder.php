@@ -11,6 +11,8 @@ class ServiceOrder extends Model
 {
     use SoftDeletes;
 
+    private ?string $paymentResetReason = null;
+
     protected $fillable = [
         'receipt_code',
         'customer_id',
@@ -75,6 +77,57 @@ class ServiceOrder extends Model
      */
     public const PAYMENT_BELUM_BAYAR = 'belum_bayar';
     public const PAYMENT_LUNAS = 'lunas';
+
+    protected static function booted(): void
+    {
+        static::updating(function (ServiceOrder $serviceOrder): void {
+            if ($serviceOrder->getOriginal('payment_status') !== self::PAYMENT_LUNAS) {
+                return;
+            }
+
+            if (! $serviceOrder->isDirty('total_cost')) {
+                return;
+            }
+
+            $oldTotalCost = (float) $serviceOrder->getOriginal('total_cost');
+            $newTotalCost = (float) $serviceOrder->total_cost;
+            $amountPaid = (float) $serviceOrder->getOriginal('amount_paid');
+
+            if ((int) round($amountPaid * 100) === (int) round($newTotalCost * 100)) {
+                return;
+            }
+
+            $serviceOrder->payment_status = self::PAYMENT_BELUM_BAYAR;
+            $serviceOrder->payment_method = null;
+            $serviceOrder->amount_paid = 0;
+            $serviceOrder->paid_at = null;
+
+            $serviceOrder->paymentResetReason =
+                'Total biaya berubah dari Rp'.number_format($oldTotalCost, 0, ',', '.')
+                .' menjadi Rp'.number_format($newTotalCost, 0, ',', '.')
+                .', sedangkan pembayaran Lunas sebelumnya sebesar Rp'
+                .number_format($amountPaid, 0, ',', '.')
+                .'. Status pembayaran dikembalikan ke Belum Bayar.';
+        });
+
+        static::updated(function (ServiceOrder $serviceOrder): void {
+            if ($serviceOrder->paymentResetReason === null) {
+                return;
+            }
+
+            $serviceOrder->logs()->create([
+                'user_id' => auth()->id(),
+                'actor_type' => 'internal',
+                'old_status' => $serviceOrder->status,
+                'new_status' => $serviceOrder->status,
+                'title' => 'Pembayaran dikembalikan ke Belum Bayar',
+                'description' => $serviceOrder->paymentResetReason,
+                'is_customer_visible' => false,
+            ]);
+
+            $serviceOrder->paymentResetReason = null;
+        });
+    }
 
     /**
      * Service order dimiliki oleh satu customer.
@@ -223,7 +276,7 @@ class ServiceOrder extends Model
         return in_array($this->status, [
             self::STATUS_SELESAI,
             self::STATUS_BATAL,
-            self::STATUS_TIDAK_DAPERBAIKI,
+            self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
         ], true);
     }
 
