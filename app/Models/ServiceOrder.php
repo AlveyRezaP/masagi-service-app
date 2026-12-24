@@ -105,6 +105,34 @@ class ServiceOrder extends Model
     }
 
     /**
+     * Membuat tautan WhatsApp dengan template pesan sesuai status layanan.
+     */
+    public function whatsappUrl(): ?string
+    {
+        $phone = preg_replace('/\D+/', '', (string) ($this->customer?->phone ?? ''));
+
+        if ($phone === '') {
+            return null;
+        }
+
+        if (str_starts_with($phone, '0')) {
+            $phone = '62'.substr($phone, 1);
+        }
+
+        $nama = $this->customer?->name ?? 'Bapak/Ibu';
+        $perangkat = $this->device?->displayName() ?: 'perangkat';
+        $trackingUrl = route('tracking.index');
+
+        $pesan = match ($this->status) {
+            self::STATUS_MENUNGGU_PERSETUJUAN => "Halo {$nama}, kami dari Masagi Computer. Perangkat {$perangkat} dengan kode resi {$this->receipt_code} sudah selesai diperiksa. Estimasi biaya perbaikan sebesar Rp".number_format((float) $this->estimated_cost, 0, ',', '.').". Mohon konfirmasi persetujuan melalui tautan berikut: {$trackingUrl}",
+            self::STATUS_SIAP_DIAMBIL => "Halo {$nama}, kami dari Masagi Computer. Perangkat {$perangkat} dengan kode resi {$this->receipt_code} sudah selesai diperbaiki dan siap diambil. Total biaya sebesar Rp".number_format((float) $this->total_cost, 0, ',', '.').". Terima kasih.",
+            default => "Halo {$nama}, kami dari Masagi Computer. Berikut perkembangan perbaikan perangkat {$perangkat} dengan kode resi {$this->receipt_code}. Status saat ini dapat dicek melalui tautan berikut: {$trackingUrl}",
+        };
+
+        return 'https://wa.me/'.$phone.'?text='.urlencode($pesan);
+    }
+
+    /**
      * Mengecek apakah layanan sedang menunggu persetujuan customer.
      */
     public function isWaitingApproval(): bool

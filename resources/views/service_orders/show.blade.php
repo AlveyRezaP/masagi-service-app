@@ -59,6 +59,15 @@
                                 class="px-4 py-2 rounded-md text-sm font-semibold">
                                 Edit Layanan
                             </a>
+
+                            @if ($serviceOrder->whatsappUrl())
+                                <a href="{{ $serviceOrder->whatsappUrl() }}"
+                                    target="_blank" rel="noopener"
+                                    style="background-color: #25D366; color: white;"
+                                    class="px-4 py-2 rounded-md text-sm font-semibold">
+                                    Kirim WhatsApp
+                                </a>
+                            @endif
                         </div>
                     </div>
 
