@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceOrder;
+
 use App\Models\ActivityLog;
 
 use App\Models\Role;
@@ -75,6 +77,8 @@ class UserManagementController extends Controller
         return view('users.edit', [
             'user' => $user,
             'roles' => $roles,
+            'activeOrderCount' => $user->assignedServiceOrders()->whereNotIn('status', ['selesai','batal','tidak_dapat_diperbaiki'])->count(),
+            'replacementTechnicians' => User::where('is_active', true)->where('id', '!=', $user->id)->whereHas('role', fn ($q) => $q->where('name', 'teknisi'))->orderBy('name')->get(),
         ]);
     }
 
@@ -96,6 +100,7 @@ class UserManagementController extends Controller
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'is_active' => ['nullable', 'boolean'],
+            'replacement_technician_id' => ['nullable', 'exists:users,id'],
         ], [
             'role_id.required' => 'Role wajib dipilih.',
             'role_id.exists' => 'Role tidak ditemukan.',
@@ -106,6 +111,15 @@ class UserManagementController extends Controller
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
         ]);
+
+        $activeOrders = $user->assignedServiceOrders()->whereNotIn('status', ['selesai','batal','tidak_dapat_diperbaiki']);
+        $willDeactivate = ! $isCurrentUser && ! $request->boolean('is_active');
+        if ($willDeactivate && $activeOrders->exists() && empty($data['replacement_technician_id'])) {
+            return back()->withInput()->with('error', 'Teknisi masih mempunyai '.$activeOrders->count().' layanan aktif. Pilih teknisi pengganti terlebih dahulu.');
+        }
+        if ($willDeactivate && ! empty($data['replacement_technician_id'])) {
+            $activeOrders->update(['technician_id' => $data['replacement_technician_id']]);
+        }
 
         $user->name = $data['name'];
         $user->email = $data['email'];
@@ -133,6 +147,10 @@ class UserManagementController extends Controller
     {
         if (auth()->id() === $user->id) {
             return back()->with('error', 'User yang sedang login tidak dapat dinonaktifkan.');
+        }
+
+        if ($user->is_active && $user->assignedServiceOrders()->whereNotIn('status', ['selesai','batal','tidak_dapat_diperbaiki'])->exists()) {
+            return back()->with('error', 'Teknisi masih mempunyai layanan aktif. Pindahkan tugasnya melalui form edit user terlebih dahulu.');
         }
 
         $user->update([

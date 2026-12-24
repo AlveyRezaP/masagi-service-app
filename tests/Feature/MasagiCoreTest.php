@@ -459,4 +459,31 @@ class MasagiCoreTest extends TestCase
         $this->actingAs($admin)->post(route('service-orders.restore', $early->id));
         $this->assertNotSoftDeleted($early->fresh());
     }
+
+    public function test_deactivating_technician_requires_and_uses_replacement(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $technician = $this->makeUser('teknisi');
+        $replacement = $this->makeUser('teknisi');
+        $order = $this->makeOrder([
+            'technician_id' => $technician->id,
+            'status' => ServiceOrder::STATUS_PERBAIKAN_SERVIS,
+        ]);
+        $payload = [
+            'role_id' => $technician->role_id,
+            'name' => $technician->name,
+            'email' => $technician->email,
+        ];
+
+        $this->actingAs($admin)->put(route('users.update', $technician), $payload)
+            ->assertSessionHas('error');
+        $this->assertTrue($technician->fresh()->is_active);
+
+        $this->actingAs($admin)->put(route('users.update', $technician), $payload + [
+            'replacement_technician_id' => $replacement->id,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertFalse($technician->fresh()->is_active);
+        $this->assertSame($replacement->id, $order->fresh()->technician_id);
+    }
 }

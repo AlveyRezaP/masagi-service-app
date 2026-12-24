@@ -172,6 +172,17 @@
                         @endif
                     </div>
 
+                                        @if (($activeOrderCount ?? 0) > 0)
+                        <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            User ini masih mempunyai {{ $activeOrderCount }} layanan aktif. Bila dinonaktifkan, pilih teknisi pengganti.
+                            <select name="replacement_technician_id" class="mt-2 block w-full rounded-md border-gray-300 shadow-sm">
+                                <option value="">Pilih teknisi pengganti</option>
+                                @foreach ($replacementTechnicians as $technician)
+                                    <option value="{{ $technician->id }}">{{ $technician->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="flex items-center justify-between pt-4 border-t border-gray-200">
                         <a href="{{ route('users.index') }}"
                            style="background-color: #e5e7eb; color: #111827;"
