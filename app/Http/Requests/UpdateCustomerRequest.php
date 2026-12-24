@@ -82,10 +82,10 @@ class UpdateCustomerRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_type.required' => 'Jenis customer wajib dipilih.',
-            'customer_type.in' => 'Jenis customer tidak valid.',
-            'name.required' => 'Nama customer wajib diisi.',
-            'phone.required' => 'Nomor HP customer wajib diisi.',
+            'customer_type.required' => 'Jenis pelanggan wajib dipilih.',
+            'customer_type.in' => 'Jenis pelanggan tidak valid.',
+            'name.required' => 'Nama pelanggan wajib diisi.',
+            'phone.required' => 'Nomor HP pelanggan wajib diisi.',
             'phone.regex' => 'Nomor HP harus diawali 08 dan berisi 10 sampai 13 digit.',
             'institution_phone.regex' => 'Nomor HP instansi harus diawali 08 dan berisi 10 sampai 13 digit.',
             'email.email' => 'Format email tidak valid.',

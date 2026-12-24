@@ -93,7 +93,7 @@ class TrackingController extends Controller
                     'approved_at' => $serviceOrder->approved_at ?? now(),
                     'customer_confirmation_notes' => $this->mergeNote(
                         $serviceOrder->customer_confirmation_notes,
-                        'Customer menyetujui estimasi biaya perbaikan melalui halaman tracking.'
+                        'Pelanggan menyetujui estimasi biaya perbaikan melalui halaman tracking.'
                     ),
                 ]);
 
@@ -103,8 +103,8 @@ class TrackingController extends Controller
                     'actor_type' => 'customer',
                     'old_status' => $oldStatus,
                     'new_status' => ServiceOrder::STATUS_DISETUJUI,
-                    'title' => 'Persetujuan customer diterima',
-                    'description' => 'Customer menyetujui estimasi biaya perbaikan sebesar Rp ' . number_format($serviceOrder->approvalAmount(), 0, ',', '.') . '.',
+                    'title' => 'Persetujuan pelanggan diterima',
+                    'description' => 'Pelanggan menyetujui estimasi biaya perbaikan sebesar Rp ' . number_format($serviceOrder->approvalAmount(), 0, ',', '.') . '.',
                     'is_customer_visible' => true,
                 ]);
             }
@@ -115,7 +115,7 @@ class TrackingController extends Controller
                     'approval_status' => 'ditolak',
                     'customer_confirmation_notes' => $this->mergeNote(
                         $serviceOrder->customer_confirmation_notes,
-                        'Customer tidak menyetujui estimasi biaya perbaikan melalui halaman tracking.'
+                        'Pelanggan tidak menyetujui estimasi biaya perbaikan melalui halaman tracking.'
                     ),
                 ]);
 
@@ -126,7 +126,7 @@ class TrackingController extends Controller
                     'old_status' => $oldStatus,
                     'new_status' => ServiceOrder::STATUS_BATAL,
                     'title' => 'Perbaikan tidak dilanjutkan',
-                    'description' => 'Customer tidak menyetujui estimasi biaya perbaikan, sehingga layanan tidak dilanjutkan.',
+                    'description' => 'Pelanggan tidak menyetujui estimasi biaya perbaikan, sehingga layanan tidak dilanjutkan.',
                     'is_customer_visible' => true,
                 ]);
             }

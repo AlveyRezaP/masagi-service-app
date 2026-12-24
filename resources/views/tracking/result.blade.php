@@ -83,7 +83,7 @@
 
                         <div class="text-sm text-gray-700 space-y-1">
                             <p><strong>Jenis:</strong> {{ ucfirst($device->device_type ?? '-') }}</p>
-                            <p><strong>Brand:</strong> {{ $device->brand ?? '-' }}</p>
+                            <p><strong>Merek:</strong> {{ $device->brand ?? '-' }}</p>
                             <p><strong>Model:</strong> {{ $device->model ?? '-' }}</p>
                             <p><strong>Teknisi:</strong> {{ $serviceOrder->technician?->name ?? 'Belum ditugaskan' }}</p>
                         </div>

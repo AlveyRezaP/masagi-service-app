@@ -56,8 +56,8 @@ class UpdateServiceOrderRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_id.required' => 'Customer wajib dipilih.',
-            'customer_id.exists' => 'Customer tidak ditemukan.',
+            'customer_id.required' => 'Pelanggan wajib dipilih.',
+            'customer_id.exists' => 'Pelanggan tidak ditemukan.',
 
             'device_id.required' => 'Perangkat wajib dipilih.',
             'device_id.exists' => 'Perangkat tidak ditemukan.',
@@ -70,8 +70,8 @@ class UpdateServiceOrderRequest extends FormRequest
             'service_location.required' => 'Lokasi layanan wajib dipilih.',
             'service_location.in' => 'Lokasi layanan tidak valid.',
 
-            'complaint.required' => 'Keluhan customer wajib diisi.',
-            'complaint.max' => 'Keluhan customer terlalu panjang.',
+            'complaint.required' => 'Keluhan pelanggan wajib diisi.',
+            'complaint.max' => 'Keluhan pelanggan terlalu panjang.',
 
             'estimated_cost.numeric' => 'Estimasi biaya harus berupa angka.',
             'estimated_cost.min' => 'Estimasi biaya tidak boleh kurang dari 0.',

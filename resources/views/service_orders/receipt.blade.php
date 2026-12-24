@@ -193,7 +193,7 @@
                             <td style="width: 30%;">
                                 {{ ucfirst($serviceOrder->device?->device_type ?? '-') }}
                             </td>
-                            <td style="width: 20%;">Brand / Model</td>
+                            <td style="width: 20%;">Merek / Model</td>
                             <td style="width: 30%;">
                                 {{ $serviceOrder->device?->brand ?? '-' }}
                                 {{ $serviceOrder->device?->model ? ' / ' . $serviceOrder->device?->model : '' }}
@@ -266,7 +266,7 @@
                         <p class="font-bold mb-1">Catatan:</p>
                         <ol class="list-decimal list-inside space-y-1">
                             <li>Tanda terima ini digunakan sebagai bukti penyerahan perangkat kepada Masagi Computer.</li>
-                            <li>Customer dapat menggunakan kode resi untuk melakukan pengecekan status perbaikan.</li>
+                            <li>Pelanggan dapat menggunakan kode resi untuk melakukan pengecekan status perbaikan.</li>
                             <li>Biaya akhir dapat berubah sesuai hasil pemeriksaan dan persetujuan pelanggan.</li>
                             <li>Pengambilan perangkat wajib membawa tanda terima atau menunjukkan kode resi.</li>
                         </ol>
@@ -290,7 +290,7 @@
                         </div>
 
                         <div>
-                            <p>Manager / Kepala Toko</p>
+                            <p>Kepala Toko</p>
                             <div class="h-20"></div>
                             <p class="border-t border-gray-900 pt-1">
                                 ........................

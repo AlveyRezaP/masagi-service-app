@@ -50,13 +50,13 @@ class UpdateDeviceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_id.required' => 'Customer wajib dipilih.',
-            'customer_id.exists' => 'Customer tidak ditemukan.',
+            'customer_id.required' => 'Pelanggan wajib dipilih.',
+            'customer_id.exists' => 'Pelanggan tidak ditemukan.',
 
             'device_type.required' => 'Jenis perangkat wajib dipilih.',
             'device_type.in' => 'Jenis perangkat tidak valid.',
 
-            'brand.max' => 'Brand perangkat terlalu panjang.',
+            'brand.max' => 'Merek perangkat terlalu panjang.',
             'model.max' => 'Model perangkat terlalu panjang.',
             'serial_number.max' => 'Nomor seri terlalu panjang.',
             'serial_number.unique' => 'Perangkat dengan nomor seri tersebut sudah terdaftar.',

@@ -88,7 +88,7 @@
                                 {{ $serviceOrder->device?->displayName() ?: '-' }}
                             </p>
                             <p class="text-sm text-gray-600">
-                                SN: {{ $serviceOrder->device?->serial_number ?: '-' }}
+                                Nomor Seri: {{ $serviceOrder->device?->serial_number ?: '-' }}
                             </p>
                         </div>
 
@@ -523,7 +523,7 @@
 
                                         <p class="text-xs text-gray-500 mt-2">
                                             {{ $statusOptions[$log->old_status] ?? '-' }}
-                                            â†’
+                                            →
                                             {{ $statusOptions[$log->new_status] ?? '-' }}
                                         </p>
                                     </div>

@@ -95,7 +95,7 @@ class CustomerController extends Controller
         if ($customer->serviceOrders()->exists()) {
             return redirect()
                 ->route('customers.index')
-                ->with('error', 'Customer tidak dapat dihapus karena sudah memiliki data layanan.');
+                ->with('error', 'Pelanggan tidak dapat dihapus karena sudah memiliki data layanan.');
         }
 
         ActivityLog::record('deleted', $customer, $customer->name);

@@ -178,7 +178,7 @@
                             </div>
 
                             <div>
-                                <p class="text-gray-500">Brand / Model</p>
+                                <p class="text-gray-500">Merek / Model</p>
                                 <p class="font-semibold text-gray-900">
                                     {{ $serviceOrder->device?->brand ?? '-' }}
                                     {{ $serviceOrder->device?->model ? ' / ' . $serviceOrder->device?->model : '' }}
@@ -248,7 +248,7 @@
                                             </p>
                                             <p class="text-xs text-gray-500">
                                                 {{ $log->created_at->format('d/m/Y H:i') }}
-                                                â€”
+                                                —
                                                 {{ $log->user?->name ?? '-' }}
                                             </p>
                                         </div>

@@ -20,7 +20,7 @@ document.addEventListener('submit', (event) => {
     });
 });
 const moneyNames = ['estimated_cost', 'service_fee', 'sparepart_cost', 'amount_paid'];
-const formatMoney = (value) => value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const formatMoney = (value) => { const raw = String(value).trim(); const whole = /^\d+\.\d{1,2}$/.test(raw) ? raw.split('.')[0] : raw.replace(/\D/g, ''); const digits = whole.replace(/^0+(?=\d)/, ''); return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
 document.querySelectorAll(moneyNames.map((name) => `input[name="${name}"]`).join(',')).forEach((input) => {
     input.type = 'text';
     input.inputMode = 'numeric';
