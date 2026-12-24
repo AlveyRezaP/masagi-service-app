@@ -37,17 +37,6 @@ class UpdateServiceOrderStatusRequest extends FormRequest
                 ]),
             ],
 
-            'approval_status' => [
-                'nullable',
-                'string',
-                Rule::in([
-                    'belum_perlu',
-                    'menunggu',
-                    'disetujui',
-                    'ditolak',
-                ]),
-            ],
-
             'estimated_cost' => ['nullable', 'numeric', 'min:0'],
             'service_fee' => ['nullable', 'numeric', 'min:0'],
             'sparepart_cost' => ['nullable', 'numeric', 'min:0'],
@@ -72,7 +61,6 @@ class UpdateServiceOrderStatusRequest extends FormRequest
             'status.required' => 'Status layanan wajib dipilih.',
             'status.in' => 'Status layanan tidak valid.',
 
-            'approval_status.in' => 'Status persetujuan tidak valid.',
 
             'estimated_cost.numeric' => 'Estimasi biaya harus berupa angka.',
             'estimated_cost.min' => 'Estimasi biaya tidak boleh kurang dari 0.',

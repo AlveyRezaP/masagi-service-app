@@ -248,7 +248,7 @@
                                             </p>
                                             <p class="text-xs text-gray-500">
                                                 {{ $log->created_at->format('d/m/Y H:i') }}
-                                                —
+                                                â€”
                                                 {{ $log->user?->name ?? '-' }}
                                             </p>
                                         </div>
@@ -314,18 +314,10 @@
                             </div>
 
                             <div>
-                                <label for="approval_status" class="block text-sm font-medium text-gray-700">
+                                <label class="block text-sm font-medium text-gray-700">
                                     Status Persetujuan
                                 </label>
-                                <select id="approval_status"
-                                        name="approval_status"
-                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                    @foreach ($approvalStatusOptions as $value => $label)
-                                        <option value="{{ $value }}" @selected(old('approval_status', $serviceOrder->approval_status) === $value)>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <div class="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $approvalStatusOptions[$serviceOrder->approval_status] ?? $serviceOrder->approval_status ?? '-' }}</div>
                             </div>
 
                             <div>

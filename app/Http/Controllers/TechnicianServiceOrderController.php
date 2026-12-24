@@ -66,7 +66,6 @@ class TechnicianServiceOrderController extends Controller
 
         $updateData = [
             'status' => $newStatus,
-            'approval_status' => $data['approval_status'] ?? $serviceOrder->approval_status,
             'estimated_cost' => $data['estimated_cost'] ?? $serviceOrder->estimated_cost,
             'service_fee' => $serviceFee,
             'sparepart_cost' => $sparepartCost,

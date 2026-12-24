@@ -73,6 +73,14 @@ class ServiceOrder extends Model
     public const STATUS_TIDAK_DAPAT_DIPERBAIKI = 'tidak_dapat_diperbaiki';
 
     /**
+     * Daftar status persetujuan customer.
+     */
+    public const APPROVAL_BELUM_PERLU = 'belum_perlu';
+    public const APPROVAL_MENUNGGU = 'menunggu';
+    public const APPROVAL_DISETUJUI = 'disetujui';
+    public const APPROVAL_DITOLAK = 'ditolak';
+
+    /**
      * Daftar status pembayaran layanan.
      */
     public const PAYMENT_BELUM_BAYAR = 'belum_bayar';
@@ -80,7 +88,13 @@ class ServiceOrder extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (ServiceOrder $serviceOrder): void {
+            $serviceOrder->synchronizeApprovalStatus();
+        });
+
         static::updating(function (ServiceOrder $serviceOrder): void {
+            $serviceOrder->synchronizeApprovalStatus();
+
             if ($serviceOrder->getOriginal('payment_status') !== self::PAYMENT_LUNAS) {
                 return;
             }
@@ -127,6 +141,57 @@ class ServiceOrder extends Model
 
             $serviceOrder->paymentResetReason = null;
         });
+    }
+
+    /**
+     * Menyelaraskan status persetujuan customer dengan status layanan.
+     *
+     * Status persetujuan tidak dipilih bebas oleh petugas. Nilai yang
+     * bertentangan dengan alur layanan diperbaiki otomatis di model agar
+     * aturan ini berlaku dari halaman internal, teknisi, maupun tracking.
+     * Keputusan customer yang sudah tercatat, misalnya Ditolak lalu layanan
+     * Batal atau Siap Diambil, tetap dipertahankan sebagai riwayat.
+     */
+    public function synchronizeApprovalStatus(): void
+    {
+        switch ($this->status) {
+            case self::STATUS_PEMERIKSAAN:
+                $this->approval_status = self::APPROVAL_BELUM_PERLU;
+                $this->approved_at = null;
+                break;
+
+            case self::STATUS_MENUNGGU_PERSETUJUAN:
+                $this->approval_status = self::APPROVAL_MENUNGGU;
+                $this->approved_at = null;
+                break;
+
+            case self::STATUS_DISETUJUI:
+            case self::STATUS_PERBAIKAN_SERVIS:
+                $this->approval_status = self::APPROVAL_DISETUJUI;
+                $this->approved_at = $this->approved_at ?? now();
+                break;
+
+            case self::STATUS_SIAP_DIAMBIL:
+            case self::STATUS_SELESAI:
+            case self::STATUS_BATAL:
+                if (! in_array($this->approval_status, [
+                    self::APPROVAL_BELUM_PERLU,
+                    self::APPROVAL_DISETUJUI,
+                    self::APPROVAL_DITOLAK,
+                ], true)) {
+                    $this->approval_status = self::APPROVAL_BELUM_PERLU;
+                }
+                break;
+
+            case self::STATUS_TIDAK_DAPAT_DIPERBAIKI:
+                if (! in_array($this->approval_status, [
+                    self::APPROVAL_BELUM_PERLU,
+                    self::APPROVAL_DISETUJUI,
+                ], true)) {
+                    $this->approval_status = self::APPROVAL_BELUM_PERLU;
+                }
+                break;
+        }
     }
 
     /**
