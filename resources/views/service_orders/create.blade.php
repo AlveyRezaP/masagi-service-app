@@ -298,91 +298,37 @@
 
         </div>
     </div>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const customerSearch = document.getElementById('customer_search');
-            const customerSelect = document.getElementById('customer_id');
-            const deviceSelect = document.getElementById('device_id');
-            const customerOptions = Array.from(customerSelect.options);
-            const deviceOptions = Array.from(deviceSelect.options);
-            const maxOptions = 5;
+            const search = document.getElementById('customer_search');
+            const customer = document.getElementById('customer_id');
+            const device = document.getElementById('device_id');
+            const customerUrl = @json(route('service-orders.options.customers'));
+            const deviceUrl = @json(route('service-orders.options.devices'));
+            let timer, customerSeq = 0, deviceSeq = 0;
 
-            function filterCustomers() {
-                const keyword = customerSearch.value.trim().toLowerCase();
-                let shown = 0;
-
-                customerOptions.forEach(function (option) {
-                    if (!option.value) {
-                        option.hidden = false;
-                        option.disabled = false;
-                        return;
-                    }
-
-                    const isMatch = option.textContent.toLowerCase().includes(keyword);
-                    const isSelected = option.value === customerSelect.value;
-                    const shouldShow = isSelected || (isMatch && shown < maxOptions);
-
-                    if (isMatch) {
-                        shown++;
-                    }
-
-                    option.hidden = !shouldShow;
-                    option.disabled = !shouldShow;
-                });
+            function fill(select, items, placeholder, selected) {
+                select.innerHTML = '';
+                select.add(new Option(placeholder, ''));
+                items.slice(0, 5).forEach(item => select.add(new Option(item.label, item.id)));
+                select.value = [...select.options].some(o => o.value === String(selected)) ? String(selected) : '';
             }
-
-            function filterDevices() {
-                const selectedCustomerId = customerSelect.value;
-                const selectedDeviceValue = deviceSelect.value;
-                let shown = 0;
-
-                deviceOptions.forEach(function (option) {
-                    if (!option.value) {
-                        option.hidden = false;
-                        option.disabled = false;
-                        return;
-                    }
-
-                    const optionCustomerId = option.getAttribute('data-customer-id');
-                    const isMatch = selectedCustomerId && optionCustomerId === selectedCustomerId;
-                    const isSelected = option.value === selectedDeviceValue;
-                    const shouldShow = isMatch && (isSelected || shown < maxOptions);
-
-                    if (isMatch) {
-                        shown++;
-                    }
-
-                    option.hidden = !shouldShow;
-                    option.disabled = !shouldShow;
-                });
-
-                const selectedOption = deviceSelect.options[deviceSelect.selectedIndex];
-
-                if (selectedOption && selectedOption.disabled) {
-                    deviceSelect.value = '';
-                }
-
-                if (!selectedCustomerId) {
-                    deviceSelect.value = '';
-                } else if (selectedDeviceValue) {
-                    const stillAvailable = deviceOptions.some(function (option) {
-                        return option.value === selectedDeviceValue && !option.disabled;
-                    });
-
-                    if (stillAvailable) {
-                        deviceSelect.value = selectedDeviceValue;
-                    }
-                }
+            async function loadCustomers() {
+                const seq = ++customerSeq, selected = customer.value;
+                const url = customerUrl + '?q=' + encodeURIComponent(search.value.trim()) + '&selected_id=' + encodeURIComponent(selected);
+                const items = await fetch(url, {headers:{Accept:'application/json'}}).then(r => r.json()).catch(() => []);
+                if (seq === customerSeq) fill(customer, items, 'Pilih Customer', selected);
             }
-
-            customerSearch.addEventListener('input', filterCustomers);
-            customerSelect.addEventListener('change', function () {
-                filterCustomers();
-                filterDevices();
-            });
-            filterCustomers();
-            filterDevices();
+            async function loadDevices(selected = device.value) {
+                const seq = ++deviceSeq;
+                if (!customer.value) return fill(device, [], 'Pilih Perangkat', '');
+                const url = deviceUrl + '?customer_id=' + encodeURIComponent(customer.value) + '&selected_id=' + encodeURIComponent(selected);
+                const items = await fetch(url, {headers:{Accept:'application/json'}}).then(r => r.json()).catch(() => []);
+                if (seq === deviceSeq) fill(device, items, 'Pilih Perangkat', selected);
+            }
+            search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadCustomers, 250); });
+            customer.addEventListener('change', () => loadDevices(''));
+            loadCustomers().then(() => loadDevices());
         });
     </script>
 </x-app-layout>

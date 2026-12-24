@@ -142,6 +142,10 @@ Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advis
 */
 
 Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advisor'])->group(function () {
+    Route::get('/service-orders/options/customers', [ServiceOrderController::class, 'customerOptions'])
+        ->name('service-orders.options.customers');
+    Route::get('/service-orders/options/devices', [ServiceOrderController::class, 'deviceOptions'])
+        ->name('service-orders.options.devices');
     Route::resource('service-orders', ServiceOrderController::class);
 
     Route::patch('/service-orders/{serviceOrder}/status', [ServiceOrderController::class, 'updateStatus'])

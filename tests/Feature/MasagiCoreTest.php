@@ -381,4 +381,17 @@ class MasagiCoreTest extends TestCase
         $response->assertSee($order->receipt_code, false);
         $response->assertDontSee('<table', false);
     }
+    public function test_customer_and_device_options_are_limited_to_five(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $orders = collect(range(1, 7))->map(fn () => $this->makeOrder());
+        $customers = $this->actingAs($admin)->getJson(route('service-orders.options.customers'))
+            ->assertOk()->json();
+        $this->assertCount(5, $customers);
+        $devices = $this->actingAs($admin)->getJson(route('service-orders.options.devices', [
+            'customer_id' => $orders->first()->customer_id,
+        ]))->assertOk()->json();
+        $this->assertCount(1, $devices);
+        $this->assertSame($orders->first()->device_id, $devices[0]['id']);
+    }
 }

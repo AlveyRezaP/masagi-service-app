@@ -12,6 +12,7 @@ use App\Models\ServiceLog;
 use App\Models\ServiceOrder;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -61,17 +62,50 @@ class ServiceOrderController extends Controller
     /**
      * Menampilkan form tambah layanan perbaikan.
      */
+    public function customerOptions(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->input('q'));
+        $selectedId = $request->integer('selected_id') ?: null;
+        $customers = Customer::query()
+            ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub
+                ->where('name', 'like', "%{$q}%")
+                ->orWhere('phone', 'like', "%{$q}%")))
+            ->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$selectedId ?? 0])
+            ->orderBy('name')->limit(5)->get(['id','name','phone']);
+        if ($selectedId && ! $customers->contains('id', $selectedId)) {
+            $selected = Customer::find($selectedId, ['id','name','phone']);
+            if ($selected) $customers = collect([$selected])->concat($customers->take(4));
+        }
+        return response()->json($customers->map(fn ($c) => [
+            'id' => $c->id, 'label' => $c->name . ' - ' . $c->phone,
+        ])->values());
+    }
+
+    public function deviceOptions(Request $request): JsonResponse
+    {
+        $customerId = $request->integer('customer_id') ?: null;
+        $selectedId = $request->integer('selected_id') ?: null;
+        if (! $customerId) return response()->json([]);
+        $devices = Device::query()->with('customer')
+            ->where('customer_id', $customerId)
+            ->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$selectedId ?? 0])
+            ->latest()->limit(5)->get();
+        return response()->json($devices->map(fn ($d) => [
+            'id' => $d->id,
+            'label' => ($d->customer?->name ?? '-') . ' - ' . ($d->displayName() ?: 'Perangkat'),
+        ])->values());
+    }
     public function create(Request $request): View
     {
         $customers = Customer::query()
             ->with('devices')
             ->orderBy('name')
-            ->get();
+            ->limit(5)->get();
 
         $devices = Device::query()
             ->with('customer')
             ->latest()
-            ->get();
+            ->limit(5)->get();
 
         $technicians = User::query()
             ->where('is_active', true)
@@ -198,12 +232,12 @@ class ServiceOrderController extends Controller
         $customers = Customer::query()
             ->with('devices')
             ->orderBy('name')
-            ->get();
+            ->limit(5)->get();
 
         $devices = Device::query()
             ->with('customer')
             ->latest()
-            ->get();
+            ->limit(5)->get();
 
         $technicians = User::query()
             ->where('is_active', true)
