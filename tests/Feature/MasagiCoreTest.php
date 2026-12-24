@@ -300,6 +300,32 @@ class MasagiCoreTest extends TestCase
             'serial_number' => 'sn-duplikat-1',
         ])->assertSessionHasErrors('serial_number');
     }
+    public function test_institution_data_is_required_and_cleared_for_regular_customer(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'instansi',
+            'name' => 'Instansi Tanpa Data',
+            'phone' => '081234567893',
+        ])->assertSessionHasErrors(['institution_name', 'institution_contact_person']);
+
+        $this->actingAs($advisor)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'Pelanggan Biasa Instansi',
+            'phone' => '081234567894',
+            'institution_name' => 'Harus Dibersihkan',
+            'institution_contact_person' => 'Harus Dibersihkan',
+            'institution_phone' => '081234567895',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('customers', [
+            'name' => 'Pelanggan Biasa Instansi',
+            'institution_name' => null,
+            'institution_contact_person' => null,
+            'institution_phone' => null,
+        ]);
+    }
     public function test_whatsapp_url_uses_indonesian_country_code(): void
     {
         $order = $this->makeOrder([

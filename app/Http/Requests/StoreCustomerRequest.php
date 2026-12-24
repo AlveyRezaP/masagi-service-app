@@ -30,6 +30,14 @@ class StoreCustomerRequest extends FormRequest
             return $digits;
         };
 
+        if ($this->input('customer_type') !== 'instansi') {
+            $this->merge([
+                'institution_name' => null,
+                'institution_contact_person' => null,
+                'institution_phone' => null,
+            ]);
+        }
+
         $this->merge([
             'phone' => $normalize($this->input('phone')),
             'institution_phone' => $this->filled('institution_phone')
@@ -46,8 +54,8 @@ class StoreCustomerRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255', Rule::unique('customers', 'email')->ignore($this->route('customer')?->id)],
             'address' => ['nullable', 'string', 'max:1000'],
 
-            'institution_name' => ['nullable', 'string', 'max:255'],
-            'institution_contact_person' => ['nullable', 'string', 'max:255'],
+            'institution_name' => ['nullable', 'required_if:customer_type,instansi', 'string', 'max:255'],
+            'institution_contact_person' => ['nullable', 'required_if:customer_type,instansi', 'string', 'max:255'],
             'institution_phone' => ['nullable', 'string', 'regex:/^08[0-9]{8,11}$/'],
 
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -82,6 +90,8 @@ class StoreCustomerRequest extends FormRequest
             'institution_phone.regex' => 'Nomor HP instansi harus diawali 08 dan berisi 10 sampai 13 digit.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email pelanggan sudah digunakan.',
+            'institution_name.required_if' => 'Nama instansi wajib diisi untuk pelanggan instansi.',
+            'institution_contact_person.required_if' => 'Penanggung jawab instansi wajib diisi untuk pelanggan instansi.',
         ];
     }
 }
