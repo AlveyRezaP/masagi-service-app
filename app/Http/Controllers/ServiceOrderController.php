@@ -175,7 +175,11 @@ class ServiceOrderController extends Controller
             'serviceOrder' => $serviceOrder,
             'statusOptions' => array_filter(
                 $this->statusOptions(),
-                fn ($label, $value) => $serviceOrder->canTransitionTo($value),
+                fn ($label, $value) => $serviceOrder->canTransitionTo($value)
+                    || (
+                        $value === ServiceOrder::STATUS_SIAP_DIAMBIL
+                        && $this->canCorrectCompletedStatus(auth()->user(), $serviceOrder)
+                    ),
                 ARRAY_FILTER_USE_BOTH
             ),
             'approvalOptions' => $this->approvalOptions(),
@@ -272,13 +276,28 @@ class ServiceOrderController extends Controller
     {
         $data = $request->validated();
 
-        if (! $serviceOrder->canTransitionTo($data['status'])) {
+        $isCompletedCorrection = $serviceOrder->status === ServiceOrder::STATUS_SELESAI
+            && $data['status'] === ServiceOrder::STATUS_SIAP_DIAMBIL;
+
+        if ($isCompletedCorrection && ! $this->canCorrectCompletedStatus($request->user(), $serviceOrder)) {
+            return back()->withErrors([
+                'status' => 'Koreksi status Selesai hanya dapat dilakukan Super Admin atau Kepala Toko.',
+            ])->withInput();
+        }
+
+        if ($isCompletedCorrection && blank($data['log_description'] ?? null)) {
+            return back()->withErrors([
+                'log_description' => 'Alasan koreksi status Selesai wajib diisi.',
+            ])->withInput();
+        }
+
+        if (! $isCompletedCorrection && ! $serviceOrder->canTransitionTo($data['status'])) {
             return back()->withErrors([
                 'status' => 'Perpindahan status tidak diperbolehkan dari status saat ini.',
             ])->withInput();
         }
 
-        DB::transaction(function () use ($request, $serviceOrder, $data) {
+        DB::transaction(function () use ($request, $serviceOrder, $data, $isCompletedCorrection) {
             $oldStatus = $serviceOrder->status;
             $newStatus = $data['status'];
 
@@ -322,6 +341,10 @@ class ServiceOrderController extends Controller
                 }
             }
 
+            if ($isCompletedCorrection) {
+                $updateData['picked_up_at'] = null;
+            }
+
             $serviceOrder->update($updateData);
 
             ServiceLog::create([
@@ -332,7 +355,7 @@ class ServiceOrderController extends Controller
                 'new_status' => $newStatus,
                 'title' => $data['log_title'],
                 'description' => $data['log_description'] ?? null,
-                'is_customer_visible' => $request->boolean('is_customer_visible'),
+                'is_customer_visible' => ! $isCompletedCorrection && $request->boolean('is_customer_visible'),
             ]);
         });
 
@@ -348,7 +371,7 @@ class ServiceOrderController extends Controller
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($request, $serviceOrder, $data) {
+        DB::transaction(function () use ($request, $serviceOrder, $data, $isCompletedCorrection) {
             $isPaid = $data['payment_status'] === ServiceOrder::PAYMENT_LUNAS;
 
             $serviceOrder->update([
@@ -456,6 +479,16 @@ class ServiceOrderController extends Controller
             'toko' => 'Layanan di Toko',
             'onsite' => 'Kunjungan / On-site',
         ];
+    }
+
+    /**
+     * Koreksi status Selesai hanya untuk Super Admin dan Kepala Toko.
+     */
+    private function canCorrectCompletedStatus($user, ServiceOrder $serviceOrder): bool
+    {
+        return $serviceOrder->status === ServiceOrder::STATUS_SELESAI
+            && $user
+            && ($user->hasRole('super_admin') || $user->hasRole('kepala_toko'));
     }
 
     /**
