@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreServiceOrderRequest;
+use App\Http\Requests\UpdateServiceOrderPaymentRequest;
 use App\Http\Requests\UpdateServiceOrderRequest;
 use App\Http\Requests\UpdateServiceOrderStatusRequest;
 use App\Models\Customer;
@@ -178,6 +179,8 @@ class ServiceOrderController extends Controller
                 ARRAY_FILTER_USE_BOTH
             ),
             'approvalOptions' => $this->approvalOptions(),
+            'paymentStatusOptions' => $this->paymentStatusOptions(),
+            'paymentMethodOptions' => $this->paymentMethodOptions(),
         ]);
     }
 
@@ -340,6 +343,44 @@ class ServiceOrderController extends Controller
     }
 
     /**
+     * Mencatat pembayaran layanan perbaikan.
+     */
+    public function updatePayment(UpdateServiceOrderPaymentRequest $request, ServiceOrder $serviceOrder): RedirectResponse
+    {
+        $data = $request->validated();
+
+        DB::transaction(function () use ($request, $serviceOrder, $data) {
+            $isPaid = $data['payment_status'] === ServiceOrder::PAYMENT_LUNAS;
+
+            $serviceOrder->update([
+                'payment_status' => $data['payment_status'],
+                'payment_method' => $isPaid ? $data['payment_method'] : null,
+                'amount_paid' => $isPaid ? (float) $data['amount_paid'] : 0,
+                'paid_at' => $isPaid
+                    ? ($data['paid_at'] ?? $serviceOrder->paid_at ?? now())
+                    : null,
+            ]);
+
+            ServiceLog::create([
+                'service_order_id' => $serviceOrder->id,
+                'user_id' => $request->user()->id,
+                'actor_type' => 'internal',
+                'old_status' => $serviceOrder->status,
+                'new_status' => $serviceOrder->status,
+                'title' => $isPaid ? 'Pembayaran dicatat' : 'Pembayaran belum lunas',
+                'description' => $isPaid
+                    ? 'Pembayaran sebesar Rp'.number_format((float) $data['amount_paid'], 0, ',', '.').' melalui '.($data['payment_method'] === 'transfer' ? 'transfer' : 'tunai').' telah dicatat.'
+                    : 'Status pembayaran diubah menjadi belum bayar.',
+                'is_customer_visible' => false,
+            ]);
+        });
+
+        return redirect()
+            ->route('service-orders.show', $serviceOrder)
+            ->with('success', 'Data pembayaran berhasil diperbarui.');
+    }
+
+    /**
      * Menghapus layanan perbaikan menggunakan soft delete.
      */
     public function destroy(ServiceOrder $serviceOrder): RedirectResponse
@@ -445,6 +486,28 @@ class ServiceOrderController extends Controller
             'menunggu' => 'Menunggu',
             'disetujui' => 'Disetujui',
             'ditolak' => 'Ditolak',
+        ];
+    }
+
+    /**
+     * Pilihan status pembayaran.
+     */
+    private function paymentStatusOptions(): array
+    {
+        return [
+            ServiceOrder::PAYMENT_BELUM_BAYAR => 'Belum Bayar',
+            ServiceOrder::PAYMENT_LUNAS => 'Lunas',
+        ];
+    }
+
+    /**
+     * Pilihan metode pembayaran.
+     */
+    private function paymentMethodOptions(): array
+    {
+        return [
+            'tunai' => 'Tunai',
+            'transfer' => 'Transfer',
         ];
     }
 }

@@ -128,8 +128,7 @@ Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advis
     Route::put('/devices/{device}', [DeviceController::class, 'update'])
         ->name('devices.update');
 
-    Route::delete('/devices/{device}', [DeviceController::class, 'destroy'])
-        ->name('devices.destroy');
+    Route::delete('/devices/{device}', [DeviceController::class, 'destroy']);
 });
 
 /*
@@ -147,6 +146,9 @@ Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advis
 
     Route::patch('/service-orders/{serviceOrder}/status', [ServiceOrderController::class, 'updateStatus'])
         ->name('service-orders.update-status');
+
+    Route::patch('/service-orders/{serviceOrder}/payment', [ServiceOrderController::class, 'updatePayment'])
+        ->name('service-orders.update-payment');
 
     Route::get('/service-orders/{serviceOrder}/receipt', [ServiceOrderController::class, 'receipt'])
         ->name('service-orders.receipt');

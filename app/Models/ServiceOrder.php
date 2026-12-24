@@ -28,6 +28,10 @@ class ServiceOrder extends Model
         'service_fee',
         'sparepart_cost',
         'total_cost',
+        'payment_status',
+        'payment_method',
+        'amount_paid',
+        'paid_at',
         'diagnosis_notes',
         'work_notes',
         'customer_confirmation_notes',
@@ -45,6 +49,8 @@ class ServiceOrder extends Model
             'service_fee' => 'decimal:2',
             'sparepart_cost' => 'decimal:2',
             'total_cost' => 'decimal:2',
+            'amount_paid' => 'decimal:2',
+            'paid_at' => 'datetime',
             'received_at' => 'datetime',
             'approved_at' => 'datetime',
             'completed_at' => 'datetime',
@@ -63,6 +69,12 @@ class ServiceOrder extends Model
     public const STATUS_SELESAI = 'selesai';
     public const STATUS_BATAL = 'batal';
     public const STATUS_TIDAK_DAPAT_DIPERBAIKI = 'tidak_dapat_diperbaiki';
+
+    /**
+     * Daftar status pembayaran layanan.
+     */
+    public const PAYMENT_BELUM_BAYAR = 'belum_bayar';
+    public const PAYMENT_LUNAS = 'lunas';
 
     /**
      * Service order dimiliki oleh satu customer.
@@ -196,5 +208,25 @@ class ServiceOrder extends Model
             self::STATUS_BATAL,
             self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
         ], true);
+    }
+
+    /**
+     * Label status pembayaran untuk ditampilkan.
+     */
+    public function paymentStatusLabel(): string
+    {
+        return $this->payment_status === self::PAYMENT_LUNAS ? 'Lunas' : 'Belum Bayar';
+    }
+
+    /**
+     * Label metode pembayaran untuk ditampilkan.
+     */
+    public function paymentMethodLabel(): string
+    {
+        return match ($this->payment_method) {
+            'tunai' => 'Tunai',
+            'transfer' => 'Transfer',
+            default => '-',
+        };
     }
 }

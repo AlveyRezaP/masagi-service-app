@@ -173,6 +173,34 @@
                                         Rp {{ number_format($serviceOrder->total_cost ?? 0, 0, ',', '.') }}
                                     </dd>
                                 </div>
+
+                                <div class="pt-3 border-t">
+                                    <dt class="text-gray-500">Status Pembayaran</dt>
+                                    <dd class="font-medium text-gray-900">
+                                        {{ $serviceOrder->paymentStatusLabel() }}
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt class="text-gray-500">Metode Pembayaran</dt>
+                                    <dd class="font-medium text-gray-900">
+                                        {{ $serviceOrder->paymentMethodLabel() }}
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt class="text-gray-500">Jumlah Dibayar</dt>
+                                    <dd class="font-medium text-gray-900">
+                                        Rp {{ number_format($serviceOrder->amount_paid ?? 0, 0, ',', '.') }}
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt class="text-gray-500">Waktu Bayar</dt>
+                                    <dd class="font-medium text-gray-900">
+                                        {{ $serviceOrder->paid_at ? $serviceOrder->paid_at->format('d M Y H:i') : '-' }}
+                                    </dd>
+                                </div>
                             </dl>
                         </div>
                     </div>
@@ -251,6 +279,108 @@
                         </div>
                     </div>
 
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-1">
+                        Pencatatan Pembayaran
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        Catat pembayaran customer di sini. Metode dan jumlah wajib diisi kalau statusnya Lunas.
+                        Waktu bayar boleh kosong, nanti otomatis memakai waktu sekarang.
+                    </p>
+
+                    <form method="POST" action="{{ route('service-orders.update-payment', $serviceOrder) }}">
+                        @csrf
+                        @method('PATCH')
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="payment_status" class="block text-sm font-medium text-gray-700">
+                                    Status Pembayaran <span class="text-red-500">*</span>
+                                </label>
+
+                                <select id="payment_status"
+                                        name="payment_status"
+                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                        required>
+                                    @foreach ($paymentStatusOptions as $value => $label)
+                                        <option value="{{ $value }}" @selected(old('payment_status', $serviceOrder->payment_status) === $value)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                @error('payment_status')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="payment_method" class="block text-sm font-medium text-gray-700">
+                                    Metode Pembayaran
+                                </label>
+
+                                <select id="payment_method"
+                                        name="payment_method"
+                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                    <option value="">Pilih Metode</option>
+                                    @foreach ($paymentMethodOptions as $value => $label)
+                                        <option value="{{ $value }}" @selected(old('payment_method', $serviceOrder->payment_method) === $value)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                @error('payment_method')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="amount_paid" class="block text-sm font-medium text-gray-700">
+                                    Jumlah Dibayar
+                                </label>
+
+                                <input type="number"
+                                       id="amount_paid"
+                                       name="amount_paid"
+                                       value="{{ old('amount_paid', $serviceOrder->amount_paid > 0 ? (int) $serviceOrder->amount_paid : (int) $serviceOrder->total_cost) }}"
+                                       min="0"
+                                       step="any"
+                                       placeholder="Contoh: 150000"
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('amount_paid')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="paid_at" class="block text-sm font-medium text-gray-700">
+                                    Waktu Bayar
+                                </label>
+
+                                <input type="datetime-local"
+                                       id="paid_at"
+                                       name="paid_at"
+                                       value="{{ old('paid_at', $serviceOrder->paid_at?->format('Y-m-d\TH:i')) }}"
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
+                                @error('paid_at')
+                                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                style="background-color: #16a34a; color: white; border: 1px solid #16a34a;"
+                                class="mt-4 px-4 py-2 rounded-md text-sm font-semibold">
+                            Simpan Pembayaran
+                        </button>
+                    </form>
                 </div>
             </div>
 
