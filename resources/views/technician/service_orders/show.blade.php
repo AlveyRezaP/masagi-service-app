@@ -186,7 +186,7 @@
                             </div>
 
                             <div>
-                                <p class="text-gray-500">Serial Number</p>
+                                <p class="text-gray-500">Nomor Seri</p>
                                 <p class="font-semibold text-gray-900">
                                     {{ $serviceOrder->device?->serial_number ?? '-' }}
                                 </p>

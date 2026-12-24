@@ -128,7 +128,7 @@ Route::middleware(['auth', 'active', 'role:super_admin,kepala_toko,service_advis
     Route::put('/devices/{device}', [DeviceController::class, 'update'])
         ->name('devices.update');
 
-    Route::delete('/devices/{device}', [DeviceController::class, 'destroy']);
+    Route::delete('/devices/{device}', [DeviceController::class, 'destroy'])->name('devices.destroy');
 });
 
 /*

@@ -18,7 +18,7 @@ class UpdateCustomerRequest extends FormRequest
     }
 
     /**
-     * Validasi data customer ketika diedit.
+     * Validasi data pelanggan ketika diedit.
      */
     protected function prepareForValidation(): void
     {

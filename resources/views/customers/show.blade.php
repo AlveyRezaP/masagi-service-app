@@ -172,7 +172,7 @@
                                                 </p>
 
                                                 <p class="text-sm text-gray-500">
-                                                    Serial Number: {{ $device->serial_number ?: '-' }}
+                                                    Nomor Seri: {{ $device->serial_number ?: '-' }}
                                                 </p>
 
                                                 <p class="text-sm text-gray-500 mt-1">

@@ -273,7 +273,7 @@
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">No</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Tanggal</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Kode Resi</th>
-                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Customer</th>
+                                <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Pelanggan</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Perangkat</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Layanan</th>
                                 <th class="px-3 py-2 text-left text-xs font-semibold text-gray-700 border">Teknisi</th>

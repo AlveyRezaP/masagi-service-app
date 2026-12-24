@@ -58,7 +58,7 @@ class StoreDeviceRequest extends FormRequest
 
             'brand.max' => 'Brand perangkat terlalu panjang.',
             'model.max' => 'Model perangkat terlalu panjang.',
-            'serial_number.max' => 'Serial number terlalu panjang.',
+            'serial_number.max' => 'Nomor seri terlalu panjang.',
             'serial_number.unique' => 'Perangkat dengan nomor seri tersebut sudah terdaftar.',
 
             'accessories.max' => 'Kelengkapan perangkat terlalu panjang.',

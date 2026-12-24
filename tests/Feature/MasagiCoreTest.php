@@ -486,4 +486,12 @@ class MasagiCoreTest extends TestCase
         $this->assertFalse($technician->fresh()->is_active);
         $this->assertSame($replacement->id, $order->fresh()->technician_id);
     }
+
+    public function test_customer_detail_with_device_renders(): void
+    {
+        $advisor = $this->makeUser('service_advisor');
+        $order = $this->makeOrder();
+
+        $this->actingAs($advisor)->get(route('customers.show', $order->customer))->assertOk()->assertSee('Perangkat Pelanggan');
+    }
 }

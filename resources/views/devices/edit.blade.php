@@ -17,7 +17,7 @@
                 <div class="p-6">
 
                     <div class="mb-6 p-4 rounded-lg bg-gray-50 border border-gray-100">
-                        <p class="text-sm text-gray-500">Customer</p>
+                        <p class="text-sm text-gray-500">Pelanggan</p>
                         <p class="font-semibold text-gray-900">
                             {{ $device->customer->name }}
                         </p>
@@ -97,7 +97,7 @@
 
                         <div>
                             <label for="serial_number" class="block text-sm font-medium text-gray-700">
-                                Serial Number
+                                Nomor Seri
                             </label>
 
                             <input type="text"

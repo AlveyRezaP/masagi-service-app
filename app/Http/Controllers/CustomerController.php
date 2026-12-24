@@ -53,7 +53,7 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('customers.index')
-            ->with('success', 'Data customer berhasil ditambahkan.');
+            ->with('success', 'Data pelanggan berhasil ditambahkan.');
     }
 
     /**
@@ -75,7 +75,7 @@ class CustomerController extends Controller
     }
 
     /**
-     * Memperbarui data customer.
+     * Memperbarui data pelanggan.
      */
     public function update(UpdateCustomerRequest $request, Customer $customer): RedirectResponse
     {
@@ -84,7 +84,7 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('customers.show', $customer)
-            ->with('success', 'Data customer berhasil diperbarui.');
+            ->with('success', 'Data pelanggan berhasil diperbarui.');
     }
 
     /**
@@ -103,6 +103,6 @@ class CustomerController extends Controller
 
         return redirect()
             ->route('customers.index')
-            ->with('success', 'Data customer berhasil dihapus.');
+            ->with('success', 'Data pelanggan berhasil dihapus.');
     }
 }

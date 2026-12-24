@@ -18,7 +18,7 @@ class StoreCustomerRequest extends FormRequest
     }
 
     /**
-     * Validasi data customer baru.
+     * Validasi data pelanggan baru.
      */
     protected function prepareForValidation(): void
     {

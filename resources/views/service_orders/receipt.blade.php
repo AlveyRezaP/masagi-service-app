@@ -200,7 +200,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td>Serial Number</td>
+                            <td>Nomor Seri</td>
                             <td>
                                 {{ $serviceOrder->device?->serial_number ?? '-' }}
                             </td>
@@ -274,7 +274,7 @@
 
                     <div class="grid grid-cols-3 gap-6 text-center text-sm text-gray-900 mt-8">
                         <div>
-                            <p>Customer</p>
+                            <p>Pelanggan</p>
                             <div class="h-20"></div>
                             <p class="border-t border-gray-900 pt-1">
                                 {{ $serviceOrder->customer?->name ?? '........................' }}

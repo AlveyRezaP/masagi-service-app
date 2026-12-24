@@ -73,7 +73,7 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="border border-gray-100 rounded-lg p-4">
-                            <p class="text-sm text-gray-500">Customer</p>
+                            <p class="text-sm text-gray-500">Pelanggan</p>
                             <p class="font-semibold text-gray-900 mt-1">
                                 {{ $serviceOrder->customer?->name ?? '-' }}
                             </p>
