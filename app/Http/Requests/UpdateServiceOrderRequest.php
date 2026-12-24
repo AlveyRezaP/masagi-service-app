@@ -18,6 +18,7 @@ class UpdateServiceOrderRequest extends FormRequest
         $technicianRoleId = Role::where('name', 'teknisi')->value('id');
 
         return [
+            'expected_updated_at' => ['nullable', 'integer'],
             'customer_id' => ['required', 'exists:customers,id'],
             'device_id' => ['required', 'exists:devices,id'],
 

@@ -37,6 +37,7 @@
                     <form method="POST" action="{{ route('service-orders.update', $serviceOrder) }}" class="space-y-6">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="expected_updated_at" value="{{ $serviceOrder->updated_at->timestamp }}">
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>

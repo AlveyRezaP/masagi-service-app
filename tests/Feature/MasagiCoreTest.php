@@ -422,4 +422,21 @@ class MasagiCoreTest extends TestCase
             'subject_label' => $order->receipt_code,
         ]);
     }
+
+    public function test_stale_service_order_update_is_rejected(): void
+    {
+        $admin = $this->makeUser('super_admin');
+        $order = $this->makeOrder(['complaint' => 'Keluhan awal']);
+
+        $this->actingAs($admin)->put(route('service-orders.update', $order), [
+            'expected_updated_at' => $order->updated_at->timestamp - 60,
+            'customer_id' => $order->customer_id,
+            'device_id' => $order->device_id,
+            'service_type' => $order->service_type,
+            'service_location' => $order->service_location,
+            'complaint' => 'Keluhan tertimpa',
+        ])->assertSessionHas('error');
+
+        $this->assertSame('Keluhan awal', $order->fresh()->complaint);
+    }
 }

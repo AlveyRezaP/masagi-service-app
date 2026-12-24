@@ -264,6 +264,9 @@ class ServiceOrderController extends Controller
      */
     public function update(UpdateServiceOrderRequest $request, ServiceOrder $serviceOrder): RedirectResponse
     {
+        if ($request->filled('expected_updated_at') && (int) $request->input('expected_updated_at') !== $serviceOrder->updated_at->timestamp) {
+            return redirect()->back()->withInput()->with('error', 'Data sudah diubah petugas lain. Muat ulang halaman lalu periksa kembali.');
+        }
         DB::transaction(function () use ($request, $serviceOrder) {
             $data = $request->validated();
 
