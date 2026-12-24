@@ -48,6 +48,11 @@
                                     Customer <span class="text-red-500">*</span>
                                 </label>
 
+                                <input type="text"
+                                       id="customer_search"
+                                       placeholder="Ketik nama atau nomor HP customer..."
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+
                                 <select id="customer_id"
                                         name="customer_id"
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
@@ -61,6 +66,10 @@
                                         </option>
                                     @endforeach
                                 </select>
+
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Ketik untuk mencari, pilihan yang tampil maksimal lima.
+                                </p>
                             </div>
 
                             <div>
@@ -84,7 +93,7 @@
                                 </select>
 
                                 <p class="text-xs text-gray-500 mt-1">
-                                    Perangkat akan menyesuaikan customer yang dipilih.
+                                    Perangkat akan menyesuaikan customer yang dipilih, maksimal lima pilihan.
                                 </p>
                             </div>
                         </div>
@@ -292,13 +301,41 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const customerSearch = document.getElementById('customer_search');
             const customerSelect = document.getElementById('customer_id');
             const deviceSelect = document.getElementById('device_id');
+            const customerOptions = Array.from(customerSelect.options);
             const deviceOptions = Array.from(deviceSelect.options);
+            const maxOptions = 5;
+
+            function filterCustomers() {
+                const keyword = customerSearch.value.trim().toLowerCase();
+                let shown = 0;
+
+                customerOptions.forEach(function (option) {
+                    if (!option.value) {
+                        option.hidden = false;
+                        option.disabled = false;
+                        return;
+                    }
+
+                    const isMatch = option.textContent.toLowerCase().includes(keyword);
+                    const isSelected = option.value === customerSelect.value;
+                    const shouldShow = isSelected || (isMatch && shown < maxOptions);
+
+                    if (isMatch) {
+                        shown++;
+                    }
+
+                    option.hidden = !shouldShow;
+                    option.disabled = !shouldShow;
+                });
+            }
 
             function filterDevices() {
                 const selectedCustomerId = customerSelect.value;
                 const selectedDeviceValue = deviceSelect.value;
+                let shown = 0;
 
                 deviceOptions.forEach(function (option) {
                     if (!option.value) {
@@ -309,9 +346,15 @@
 
                     const optionCustomerId = option.getAttribute('data-customer-id');
                     const isMatch = selectedCustomerId && optionCustomerId === selectedCustomerId;
+                    const isSelected = option.value === selectedDeviceValue;
+                    const shouldShow = isMatch && (isSelected || shown < maxOptions);
 
-                    option.hidden = !isMatch;
-                    option.disabled = !isMatch;
+                    if (isMatch) {
+                        shown++;
+                    }
+
+                    option.hidden = !shouldShow;
+                    option.disabled = !shouldShow;
                 });
 
                 const selectedOption = deviceSelect.options[deviceSelect.selectedIndex];
@@ -333,7 +376,12 @@
                 }
             }
 
-            customerSelect.addEventListener('change', filterDevices);
+            customerSearch.addEventListener('input', filterCustomers);
+            customerSelect.addEventListener('change', function () {
+                filterCustomers();
+                filterDevices();
+            });
+            filterCustomers();
             filterDevices();
         });
     </script>
