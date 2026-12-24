@@ -27,7 +27,7 @@ class StoreCustomerRequest extends FormRequest
             if (str_starts_with($digits, '62')) {
                 $digits = '0'.substr($digits, 2);
             }
-            return $digits;
+            return $digits !== '' ? $digits : trim((string) $value);
         };
 
         if ($this->input('customer_type') !== 'instansi') {
