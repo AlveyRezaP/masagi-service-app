@@ -42,19 +42,19 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="customer_id" class="block text-sm font-medium text-gray-700">
-                                    Customer <span class="text-red-500">*</span>
+                                    Pelanggan <span class="text-red-500">*</span>
                                 </label>
 
                                 <input type="text"
                                        id="customer_search"
-                                       placeholder="Ketik nama atau nomor HP customer..."
+                                       placeholder="Ketik nama atau nomor HP pelanggan..."
                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
 
                                 <select id="customer_id"
                                         name="customer_id"
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                         required>
-                                    <option value="">Pilih Customer</option>
+                                    <option value="">Pilih Pelanggan</option>
 
                                     @foreach ($customers as $customer)
                                         <option value="{{ $customer->id }}"
@@ -90,7 +90,7 @@
                                 </select>
 
                                 <p class="text-xs text-gray-500 mt-1">
-                                    Perangkat akan menyesuaikan customer yang dipilih, maksimal lima pilihan.
+                                    Perangkat akan menyesuaikan pelanggan yang dipilih, maksimal lima pilihan.
                                 </p>
                             </div>
                         </div>
@@ -155,7 +155,7 @@
 
                         <div>
                             <label for="complaint" class="block text-sm font-medium text-gray-700">
-                                Keluhan Customer <span class="text-red-500">*</span>
+                                Keluhan Pelanggan <span class="text-red-500">*</span>
                             </label>
 
                             <textarea id="complaint"
@@ -199,7 +199,7 @@
 
                             <div>
                                 <label for="sparepart_cost" class="block text-sm font-medium text-gray-700">
-                                    Biaya Sparepart
+                                    Biaya Suku Cadang
                                 </label>
 
                                 <input type="number"
@@ -249,13 +249,13 @@
 
                                 <div>
                                     <label for="customer_confirmation_notes" class="block text-sm font-medium text-gray-700">
-                                        Catatan Konfirmasi Customer
+                                        Catatan Konfirmasi Pelanggan
                                     </label>
 
                                     <textarea id="customer_confirmation_notes"
                                               name="customer_confirmation_notes"
                                               rows="3"
-                                              placeholder="Catatan persetujuan atau konfirmasi customer"
+                                              placeholder="Catatan persetujuan atau konfirmasi pelanggan"
                                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('customer_confirmation_notes', $serviceOrder->customer_confirmation_notes) }}</textarea>
                                 </div>
 
@@ -294,7 +294,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const search = document.getElementById('customer_search');
-            const customer = document.getElementById('customer_id');
+            const pelanggan = document.getElementById('customer_id');
             const device = document.getElementById('device_id');
             const customerUrl = @json(route('service-orders.options.customers'));
             const deviceUrl = @json(route('service-orders.options.devices'));
@@ -307,20 +307,20 @@
                 select.value = [...select.options].some(o => o.value === String(selected)) ? String(selected) : '';
             }
             async function loadCustomers() {
-                const seq = ++customerSeq, selected = customer.value;
+                const seq = ++customerSeq, selected = pelanggan.value;
                 const url = customerUrl + '?q=' + encodeURIComponent(search.value.trim()) + '&selected_id=' + encodeURIComponent(selected);
                 const items = await fetch(url, {headers:{Accept:'application/json'}}).then(r => r.json()).catch(() => []);
-                if (seq === customerSeq) fill(customer, items, 'Pilih Customer', selected);
+                if (seq === customerSeq) fill(pelanggan, items, 'Pilih Pelanggan', selected);
             }
             async function loadDevices(selected = device.value) {
                 const seq = ++deviceSeq;
-                if (!customer.value) return fill(device, [], 'Pilih Perangkat', '');
-                const url = deviceUrl + '?customer_id=' + encodeURIComponent(customer.value) + '&selected_id=' + encodeURIComponent(selected);
+                if (!pelanggan.value) return fill(device, [], 'Pilih Perangkat', '');
+                const url = deviceUrl + '?customer_id=' + encodeURIComponent(pelanggan.value) + '&selected_id=' + encodeURIComponent(selected);
                 const items = await fetch(url, {headers:{Accept:'application/json'}}).then(r => r.json()).catch(() => []);
                 if (seq === deviceSeq) fill(device, items, 'Pilih Perangkat', selected);
             }
             search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(loadCustomers, 250); });
-            customer.addEventListener('change', () => loadDevices(''));
+            pelanggan.addEventListener('change', () => loadDevices(''));
             loadCustomers().then(() => loadDevices());
         });
     </script>

@@ -9,7 +9,7 @@
         </h1>
 
         <p class="mt-2 text-sm text-gray-600">
-            Masuk untuk mengelola layanan perbaikan, data customer, teknisi, dan laporan.
+            Masuk untuk mengelola layanan perbaikan, data pelanggan, teknisi, dan laporan.
         </p>
     </div>
 
@@ -70,7 +70,7 @@
 
         <div class="rounded-md bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">
             Halaman login hanya digunakan oleh user internal Masagi Computer.
-            Customer dapat mengecek status perbaikan melalui halaman tracking.
+            Pelanggan dapat mengecek status perbaikan melalui halaman tracking.
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-2">

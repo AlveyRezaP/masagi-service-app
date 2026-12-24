@@ -120,13 +120,13 @@
                     <div class="bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden">
                         <div class="px-5 py-4 border-b border-gray-200">
                             <h3 class="font-bold text-gray-900">
-                                Data Customer
+                                Data Pelanggan
                             </h3>
                         </div>
 
                         <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
                             <div>
-                                <p class="text-gray-500">Nama Customer</p>
+                                <p class="text-gray-500">Nama Pelanggan</p>
                                 <p class="font-semibold text-gray-900">
                                     {{ $serviceOrder->customer?->name ?? '-' }}
                                 </p>
@@ -140,9 +140,9 @@
                             </div>
 
                             <div>
-                                <p class="text-gray-500">Jenis Customer</p>
+                                <p class="text-gray-500">Jenis Pelanggan</p>
                                 <p class="font-semibold text-gray-900">
-                                    {{ $serviceOrder->customer?->customer_type === 'instansi' ? 'Instansi' : 'Customer Biasa' }}
+                                    {{ $serviceOrder->customer?->customer_type === 'instansi' ? 'Instansi' : 'Pelanggan Biasa' }}
                                 </p>
                             </div>
 
@@ -218,7 +218,7 @@
                     <div class="bg-white border border-gray-200 shadow-sm rounded-lg overflow-hidden">
                         <div class="px-5 py-4 border-b border-gray-200">
                             <h3 class="font-bold text-gray-900">
-                                Keluhan Customer
+                                Keluhan Pelanggan
                             </h3>
                         </div>
 
@@ -255,7 +255,7 @@
 
                                         @if ($log->is_customer_visible)
                                             <span class="text-xs font-semibold text-green-700">
-                                                Terlihat Customer
+                                                Terlihat Pelanggan
                                             </span>
                                         @else
                                             <span class="text-xs font-semibold text-gray-500">
@@ -348,7 +348,7 @@
 
                             <div>
                                 <label for="sparepart_cost" class="block text-sm font-medium text-gray-700">
-                                    Biaya Sparepart
+                                    Biaya Suku Cadang
                                 </label>
                                 <input type="number"
                                        id="sparepart_cost"
@@ -412,7 +412,7 @@
                                        @checked(old('is_customer_visible', true))>
 
                                 <label for="is_customer_visible" class="text-sm text-gray-700">
-                                    Tampilkan progress ini ke customer
+                                    Tampilkan progress ini ke pelanggan
                                 </label>
                             </div>
 

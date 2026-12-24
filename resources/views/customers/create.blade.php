@@ -2,10 +2,10 @@
     <x-slot name="header">
         <div>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Tambah Customer
+                Tambah Pelanggan
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                Masukkan data customer yang akan menggunakan layanan perbaikan Masagi Computer.
+                Masukkan data pelanggan yang akan menggunakan layanan perbaikan Masagi Computer.
             </p>
         </div>
     </x-slot>
@@ -32,14 +32,14 @@
 
                         <div>
                             <label for="customer_type" class="block text-sm font-medium text-gray-700">
-                                Jenis Customer <span class="text-red-500">*</span>
+                                Jenis Pelanggan <span class="text-red-500">*</span>
                             </label>
 
                             <select id="customer_type"
                                     name="customer_type"
                                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                                 <option value="biasa" @selected(old('customer_type') === 'biasa')>
-                                    Customer Biasa
+                                    Pelanggan Biasa
                                 </option>
                                 <option value="instansi" @selected(old('customer_type') === 'instansi')>
                                     Instansi
@@ -50,7 +50,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label for="name" class="block text-sm font-medium text-gray-700">
-                                    Nama Customer <span class="text-red-500">*</span>
+                                    Nama Pelanggan <span class="text-red-500">*</span>
                                 </label>
 
                                 <input type="text"
@@ -97,7 +97,7 @@
                             <textarea id="address"
                                       name="address"
                                       rows="3"
-                                      placeholder="Alamat customer"
+                                      placeholder="Alamat pelanggan"
                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('address') }}</textarea>
                         </div>
 
@@ -107,7 +107,7 @@
                             </h3>
 
                             <p class="text-xs text-gray-500 mt-1 mb-4">
-                                Bagian ini diisi jika customer berasal dari instansi.
+                                Bagian ini diisi jika pelanggan berasal dari instansi.
                             </p>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -169,7 +169,7 @@
 
                             <button type="submit"
                                     class="px-4 py-2 bg-gray-900 text-white rounded-md text-sm font-semibold hover:bg-gray-700">
-                                Simpan Customer
+                                Simpan Pelanggan
                             </button>
                         </div>
                     </form>

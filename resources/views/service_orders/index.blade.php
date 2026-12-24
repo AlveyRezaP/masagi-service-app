@@ -43,7 +43,7 @@
                                 Daftar Layanan Perbaikan
                             </h3>
                             <p class="text-sm text-gray-500">
-                                Data layanan digunakan untuk mencatat resi, customer, perangkat, keluhan, teknisi, dan status perbaikan.
+                                Data layanan digunakan untuk mencatat resi, pelanggan, perangkat, keluhan, teknisi, dan status perbaikan.
                             </p>
                         </div>
 
@@ -60,7 +60,7 @@
                                 <input type="text"
                                        name="search"
                                        value="{{ $search }}"
-                                       placeholder="Cari kode resi, customer, nomor HP, brand, model..."
+                                       placeholder="Cari kode resi, pelanggan, nomor HP, brand, model..."
                                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                             </div>
 
@@ -101,7 +101,7 @@
                                         Kode Resi
                                     </th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
-                                        Customer
+                                        Pelanggan
                                     </th>
                                     <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">
                                         Perangkat

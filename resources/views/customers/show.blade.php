@@ -2,10 +2,10 @@
     <x-slot name="header">
         <div>
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Detail Customer
+                Detail Pelanggan
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                Informasi customer yang tersimpan pada aplikasi layanan Masagi Computer.
+                Informasi pelanggan yang tersimpan pada aplikasi layanan Masagi Computer.
             </p>
         </div>
     </x-slot>
@@ -41,7 +41,7 @@
                                     </span>
                                 @else
                                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
-                                        Customer Biasa
+                                        Pelanggan Biasa
                                     </span>
                                 @endif
                             </div>
@@ -55,7 +55,7 @@
 
                             <a href="{{ route('customers.edit', $customer) }}"
                                class="px-4 py-2 bg-yellow-500 text-white rounded-md text-sm font-semibold hover:bg-yellow-600">
-                                Edit Customer
+                                Edit Pelanggan
                             </a>
                         </div>
                     </div>
@@ -68,7 +68,7 @@
 
                             <dl class="space-y-3 text-sm">
                                 <div>
-                                    <dt class="text-gray-500">Nama Customer</dt>
+                                    <dt class="text-gray-500">Nama Pelanggan</dt>
                                     <dd class="font-medium text-gray-900">
                                         {{ $customer->name }}
                                     </dd>
@@ -148,10 +148,10 @@
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="text-lg font-semibold text-gray-900">
-                                    Perangkat Customer
+                                    Perangkat Pelanggan
                                 </h3>
                                 <p class="text-sm text-gray-500">
-                                    Daftar perangkat milik customer ini.
+                                    Daftar perangkat milik pelanggan ini.
                                 </p>
                             </div>
 
@@ -215,7 +215,7 @@
                         @else
                             <div class="border border-dashed border-gray-200 rounded-lg p-6 text-center">
                                 <p class="text-sm text-gray-500 mb-4">
-                                    Belum ada perangkat yang tercatat untuk customer ini.
+                                    Belum ada perangkat yang tercatat untuk pelanggan ini.
                                 </p>
 
                                 <a href="{{ route('customers.devices.create', $customer) }}"
@@ -249,7 +249,7 @@
                             </div>
                         @else
                             <p class="text-sm text-gray-500">
-                                Belum ada layanan perbaikan untuk customer ini.
+                                Belum ada layanan perbaikan untuk pelanggan ini.
                             </p>
                         @endif
                     </div>

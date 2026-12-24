@@ -8,6 +8,16 @@ use Illuminate\Validation\Rule;
 
 class StoreServiceOrderRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $values = [];
+        foreach (['estimated_cost', 'service_fee', 'sparepart_cost', 'amount_paid'] as $field) {
+            if ($this->has($field) && is_string($this->$field)) {
+                $values[$field] = str_replace(['.', ' '], '', $this->$field);
+            }
+        }
+        $this->merge($values);
+    }
     public function authorize(): bool
     {
         return $this->user() !== null && $this->user()->is_active;

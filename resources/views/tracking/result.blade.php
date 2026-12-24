@@ -31,7 +31,7 @@
                             Status Layanan Perbaikan
                         </h1>
                         <p class="mt-2 text-sm text-blue-50">
-                            Informasi progress layanan berdasarkan kode resi customer.
+                            Informasi progress layanan berdasarkan kode resi pelanggan.
                         </p>
                     </div>
                 </div>
@@ -62,13 +62,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="rounded-xl border border-gray-200 p-4 bg-white">
                         <h2 class="font-bold text-gray-900 mb-3">
-                            Data Customer
+                            Data Pelanggan
                         </h2>
 
                         <div class="text-sm text-gray-700 space-y-1">
                             <p><strong>Nama:</strong> {{ $customer->name ?? '-' }}</p>
                             <p><strong>No. HP:</strong> {{ $customer->phone ?? '-' }}</p>
-                            <p><strong>Jenis Customer:</strong> {{ $customer?->customer_type === 'instansi' ? 'Instansi' : 'Customer Biasa' }}</p>
+                            <p><strong>Jenis Pelanggan:</strong> {{ $customer?->customer_type === 'instansi' ? 'Instansi' : 'Pelanggan Biasa' }}</p>
 
                             @if ($customer?->customer_type === 'instansi')
                                 <p><strong>Instansi:</strong> {{ $customer->institution_name ?? '-' }}</p>
@@ -92,7 +92,7 @@
 
                 <div class="rounded-xl border border-gray-200 p-4 bg-white">
                     <h2 class="font-bold text-gray-900 mb-3">
-                        Keluhan Customer
+                        Keluhan Pelanggan
                     </h2>
 
                     <p class="text-sm text-gray-700">
@@ -121,7 +121,7 @@
                         </div>
                     @empty
                         <p class="text-sm text-gray-500">
-                            Belum ada riwayat progress yang dapat ditampilkan kepada customer.
+                            Belum ada riwayat progress yang dapat ditampilkan kepada pelanggan.
                         </p>
                     @endforelse
                 </div>
@@ -151,18 +151,18 @@
                     </div>
 
                     <p class="mt-3 text-xs text-gray-500">
-                        Biaya akhir dapat berubah sesuai hasil pemeriksaan dan persetujuan customer.
+                        Biaya akhir dapat berubah sesuai hasil pemeriksaan dan persetujuan pelanggan.
                     </p>
                 </div>
 
                 @if ($serviceOrder->status === 'menunggu_persetujuan')
                     <div class="rounded-xl border border-orange-200 bg-orange-50 p-4">
                         <h2 class="font-bold text-gray-900">
-                            Persetujuan Customer
+                            Persetujuan Pelanggan
                         </h2>
 
                         <p class="mt-2 text-sm text-gray-700">
-                            Layanan membutuhkan persetujuan customer sebelum proses perbaikan dilanjutkan.
+                            Layanan membutuhkan persetujuan pelanggan sebelum proses perbaikan dilanjutkan.
                         </p>
 
                         <div class="mt-3 rounded-md bg-white border border-orange-200 p-3 text-sm text-gray-700">
@@ -201,7 +201,7 @@
                         </div>
 
                         <p class="mt-3 text-xs text-gray-500">
-                            Tombol ini hanya muncul saat status layanan menunggu persetujuan customer.
+                            Tombol ini hanya muncul saat status layanan menunggu persetujuan pelanggan.
                         </p>
                     </div>
                 @endif
@@ -213,7 +213,7 @@
 
                     <p class="mt-2 text-sm text-gray-600">
                         Jika status layanan sudah <strong>Siap Diambil</strong> atau <strong>Selesai</strong>,
-                        customer dapat menghubungi Masagi Computer atau datang ke outlet.
+                        pelanggan dapat menghubungi Masagi Computer atau datang ke outlet.
                     </p>
 
                     <div class="mt-4 text-sm text-gray-700 space-y-1">

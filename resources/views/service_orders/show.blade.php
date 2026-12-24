@@ -161,7 +161,7 @@
                                 </div>
 
                                 <div>
-                                    <dt class="text-gray-500">Biaya Sparepart</dt>
+                                    <dt class="text-gray-500">Biaya Suku Cadang</dt>
                                     <dd class="font-medium text-gray-900">
                                         Rp {{ number_format($serviceOrder->sparepart_cost ?? 0, 0, ',', '.') }}
                                     </dd>
@@ -207,7 +207,7 @@
 
                     <div class="mt-6 border border-gray-100 rounded-lg p-4">
                         <h4 class="font-semibold text-gray-900 mb-2">
-                            Keluhan Customer
+                            Keluhan Pelanggan
                         </h4>
 
                         <p class="text-sm text-gray-700 whitespace-pre-line">
@@ -260,7 +260,7 @@
 
                         <div class="border border-gray-100 rounded-lg p-4">
                             <h4 class="font-semibold text-gray-900 mb-2">
-                                Catatan Konfirmasi Customer
+                                Catatan Konfirmasi Pelanggan
                             </h4>
 
                             <p class="text-sm text-gray-700 whitespace-pre-line">
@@ -288,7 +288,7 @@
                         Pencatatan Pembayaran
                     </h3>
                     <p class="text-sm text-gray-500 mb-4">
-                        Catat pembayaran customer di sini. Metode dan jumlah wajib diisi kalau statusnya Lunas.
+                        Catat pembayaran pelanggan di sini. Metode dan jumlah wajib diisi kalau statusnya Lunas.
                         Waktu bayar boleh kosong, nanti otomatis memakai waktu sekarang.
                     </p>
 
@@ -426,7 +426,7 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">
-                                    Status Persetujuan Customer
+                                    Status Persetujuan Pelanggan
                                 </label>
 
                                 <div class="mt-1 block w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $approvalOptions[$serviceOrder->approval_status] ?? '-' }}</div>
@@ -454,7 +454,7 @@
                                 <textarea id="log_description"
                                           name="log_description"
                                           rows="3"
-                                          placeholder="Contoh: Perangkat sudah diperiksa, menunggu konfirmasi customer."
+                                          placeholder="Contoh: Perangkat sudah diperiksa, menunggu konfirmasi pelanggan."
                                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('log_description') }}</textarea>
                             </div>
 
@@ -467,7 +467,7 @@
                                        checked>
 
                                 <label for="is_customer_visible" class="text-sm text-gray-700">
-                                    Tampilkan riwayat ini pada tracking customer
+                                    Tampilkan riwayat ini pada tracking pelanggan
                                 </label>
                             </div>
 
@@ -506,7 +506,7 @@
 
                                             @if ($log->is_customer_visible)
                                                 <span class="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">
-                                                    Customer
+                                                    Pelanggan
                                                 </span>
                                             @else
                                                 <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-700">

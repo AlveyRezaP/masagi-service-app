@@ -45,7 +45,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white border border-gray-200 shadow-sm rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Total Customer</p>
+                    <p class="text-sm text-gray-500">Total Pelanggan</p>
                     <p class="mt-2 text-3xl font-bold text-gray-900">{{ $totalCustomers }}</p>
                 </div>
 
@@ -128,7 +128,7 @@
                                         Resi
                                     </th>
                                     <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">
-                                        Customer
+                                        Pelanggan
                                     </th>
                                     <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                         Perangkat
@@ -203,7 +203,7 @@
                         <a href="{{ route('customers.index') }}"
                            style="background-color: #4f46e5; color: white;"
                            class="block w-full text-center px-4 py-3 rounded-md text-sm font-semibold">
-                            Data Customer
+                            Data Pelanggan
                         </a>
 
                         <a href="{{ route('service-orders.index') }}"
@@ -232,7 +232,7 @@
                             Catatan Sistem
                         </p>
                         <p class="text-sm text-gray-600 mt-1">
-                            Dashboard ini menampilkan ringkasan data customer, perangkat, layanan, status perbaikan, pendapatan yang sudah diterima dari pembayaran Lunas, serta akses cepat menuju laporan layanan.
+                            Dashboard ini menampilkan ringkasan data pelanggan, perangkat, layanan, status perbaikan, pendapatan yang sudah diterima dari pembayaran Lunas, serta akses cepat menuju laporan layanan.
                         </p>
                     </div>
                 </div>

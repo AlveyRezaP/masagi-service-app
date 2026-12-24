@@ -18,7 +18,7 @@
                 </div>
 
                 <p class="mt-5 text-sm md:text-base text-blue-50 leading-relaxed">
-                    Masukkan kode resi dan nomor HP customer untuk mengetahui perkembangan layanan
+                    Masukkan kode resi dan nomor HP pelanggan untuk mengetahui perkembangan layanan
                     perbaikan laptop, komputer, printer, dan perangkat IT lainnya di {{ config('masagi.name') }}.
                 </p>
 
@@ -116,7 +116,7 @@
 
                     <div>
                         <label for="phone" class="block text-sm font-medium text-gray-700">
-                            Nomor HP Customer
+                            Nomor HP Pelanggan
                         </label>
                         <input type="text"
                                id="phone"
@@ -128,7 +128,7 @@
                     </div>
 
                     <div class="rounded-md bg-blue-50 border border-blue-100 p-3 text-xs text-blue-800">
-                        Data tracking hanya menampilkan informasi layanan yang diperlukan customer.
+                        Data tracking hanya menampilkan informasi layanan yang diperlukan pelanggan.
                         Jika data tidak ditemukan, hubungi {{ config('masagi.name') }}.
                     </div>
 

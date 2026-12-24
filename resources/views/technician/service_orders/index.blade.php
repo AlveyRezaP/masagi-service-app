@@ -50,7 +50,7 @@
                                     Resi
                                 </th>
                                 <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">
-                                    Customer
+                                    Pelanggan
                                 </th>
                                 <th class="px-5 py-3 text-left text-xs font-bold text-gray-500 uppercase">
                                     Perangkat

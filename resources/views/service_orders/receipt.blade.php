@@ -141,7 +141,7 @@
 
                     <table class="receipt-table mb-4">
                         <tr>
-                            <th colspan="4">Data Customer</th>
+                            <th colspan="4">Data Pelanggan</th>
                         </tr>
                         <tr>
                             <td style="width: 20%;">Nama</td>
@@ -158,9 +158,9 @@
                             <td>
                                 {{ $serviceOrder->customer?->email ?? '-' }}
                             </td>
-                            <td>Jenis Customer</td>
+                            <td>Jenis Pelanggan</td>
                             <td>
-                                {{ $serviceOrder->customer?->customer_type === 'instansi' ? 'Instansi' : 'Customer Biasa' }}
+                                {{ $serviceOrder->customer?->customer_type === 'instansi' ? 'Instansi' : 'Pelanggan Biasa' }}
                             </td>
                         </tr>
                         <tr>
@@ -225,7 +225,7 @@
 
                     <table class="receipt-table mb-4">
                         <tr>
-                            <th>Keluhan Customer</th>
+                            <th>Keluhan Pelanggan</th>
                         </tr>
                         <tr>
                             <td style="height: 70px;">
@@ -249,7 +249,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td>Biaya Sparepart</td>
+                            <td>Biaya Suku Cadang</td>
                             <td>
                                 Rp {{ number_format($serviceOrder->sparepart_cost ?? 0, 0, ',', '.') }}
                             </td>
@@ -267,7 +267,7 @@
                         <ol class="list-decimal list-inside space-y-1">
                             <li>Tanda terima ini digunakan sebagai bukti penyerahan perangkat kepada Masagi Computer.</li>
                             <li>Customer dapat menggunakan kode resi untuk melakukan pengecekan status perbaikan.</li>
-                            <li>Biaya akhir dapat berubah sesuai hasil pemeriksaan dan persetujuan customer.</li>
+                            <li>Biaya akhir dapat berubah sesuai hasil pemeriksaan dan persetujuan pelanggan.</li>
                             <li>Pengambilan perangkat wajib membawa tanda terima atau menunjukkan kode resi.</li>
                         </ol>
                     </div>

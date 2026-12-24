@@ -35,7 +35,7 @@
 
                     @if ($canAccessCustomerAndService)
                         <x-nav-link :href="route('customers.index')" :active="request()->routeIs('customers.*') || request()->routeIs('devices.*')">
-                            Data Customer
+                            Data Pelanggan
                         </x-nav-link>
 
                         <x-nav-link :href="route('service-orders.index')" :active="request()->routeIs('service-orders.*')">
@@ -135,7 +135,7 @@
 
             @if ($canAccessCustomerAndService)
                 <x-responsive-nav-link :href="route('customers.index')" :active="request()->routeIs('customers.*') || request()->routeIs('devices.*')">
-                    Data Customer
+                    Data Pelanggan
                 </x-responsive-nav-link>
 
                 <x-responsive-nav-link :href="route('service-orders.index')" :active="request()->routeIs('service-orders.*')">
