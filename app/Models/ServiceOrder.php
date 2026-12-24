@@ -117,6 +117,23 @@ class ServiceOrder extends Model
     }
 
     /**
+     * Nominal yang diminta untuk disetujui customer.
+     *
+     * Total biaya dipakai bila sudah terisi. Bila total masih 0,
+     * gunakan estimasi biaya agar nominal persetujuan tidak tampil Rp0.
+     */
+    public function approvalAmount(): float
+    {
+        $totalCost = (float) ($this->total_cost ?? 0);
+
+        if ($totalCost > 0) {
+            return $totalCost;
+        }
+
+        return (float) ($this->estimated_cost ?? 0);
+    }
+
+    /**
      * Membuat tautan WhatsApp dengan template pesan sesuai status layanan.
      */
     public function whatsappUrl(): ?string
@@ -136,7 +153,7 @@ class ServiceOrder extends Model
         $trackingUrl = route('tracking.index');
 
         $pesan = match ($this->status) {
-            self::STATUS_MENUNGGU_PERSETUJUAN => "Halo {$nama}, kami dari Masagi Computer. Perangkat {$perangkat} dengan kode resi {$this->receipt_code} sudah selesai diperiksa. Estimasi biaya perbaikan sebesar Rp".number_format((float) $this->estimated_cost, 0, ',', '.').". Mohon konfirmasi persetujuan melalui tautan berikut: {$trackingUrl}",
+            self::STATUS_MENUNGGU_PERSETUJUAN => "Halo {$nama}, kami dari Masagi Computer. Perangkat {$perangkat} dengan kode resi {$this->receipt_code} sudah selesai diperiksa. Estimasi biaya perbaikan sebesar Rp".number_format($this->approvalAmount(), 0, ',', '.').". Mohon konfirmasi persetujuan melalui tautan berikut: {$trackingUrl}",
             self::STATUS_SIAP_DIAMBIL => "Halo {$nama}, kami dari Masagi Computer. Perangkat {$perangkat} dengan kode resi {$this->receipt_code} sudah selesai diperbaiki dan siap diambil. Total biaya sebesar Rp".number_format((float) $this->total_cost, 0, ',', '.').". Terima kasih.",
             default => "Halo {$nama}, kami dari Masagi Computer. Berikut perkembangan perbaikan perangkat {$perangkat} dengan kode resi {$this->receipt_code}. Status saat ini dapat dicek melalui tautan berikut: {$trackingUrl}",
         };
@@ -206,7 +223,7 @@ class ServiceOrder extends Model
         return in_array($this->status, [
             self::STATUS_SELESAI,
             self::STATUS_BATAL,
-            self::STATUS_TIDAK_DAPAT_DIPERBAIKI,
+            self::STATUS_TIDAK_DAPERBAIKI,
         ], true);
     }
 

@@ -13,7 +13,7 @@
             default => '#4f46e5',
         };
 
-        $approvalAmount = $serviceOrder->total_cost ?? $serviceOrder->estimated_cost ?? 0;
+        $approvalAmount = $serviceOrder->approvalAmount();
     @endphp
 
     <div class="space-y-6">

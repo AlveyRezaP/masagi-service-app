@@ -104,7 +104,7 @@ class TrackingController extends Controller
                     'old_status' => $oldStatus,
                     'new_status' => ServiceOrder::STATUS_DISETUJUI,
                     'title' => 'Persetujuan customer diterima',
-                    'description' => 'Customer menyetujui estimasi biaya perbaikan sebesar Rp ' . number_format((float) ($serviceOrder->total_cost ?? $serviceOrder->estimated_cost ?? 0), 0, ',', '.') . '.',
+                    'description' => 'Customer menyetujui estimasi biaya perbaikan sebesar Rp ' . number_format($serviceOrder->approvalAmount(), 0, ',', '.') . '.',
                     'is_customer_visible' => true,
                 ]);
             }
