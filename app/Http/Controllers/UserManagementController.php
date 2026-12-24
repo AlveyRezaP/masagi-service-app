@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -52,13 +54,14 @@ class UserManagementController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
         ]);
 
-        User::create([
+        $newUser = User::create([
             'role_id' => $data['role_id'],
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'is_active' => $request->boolean('is_active'),
-        ]);
+        ] );
+        ActivityLog::record('created', $newUser, $newUser->name);
 
         return redirect()
             ->route('users.index')
@@ -119,6 +122,7 @@ class UserManagementController extends Controller
         }
 
         $user->save();
+        ActivityLog::record('updated', $user, $user->name, 'Aktif: '.($user->is_active ? 'ya' : 'tidak'));
 
         return redirect()
             ->route('users.index')

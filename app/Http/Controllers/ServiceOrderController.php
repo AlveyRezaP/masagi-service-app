@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+
 use App\Http\Requests\StoreServiceOrderRequest;
 use App\Http\Requests\UpdateServiceOrderPaymentRequest;
 use App\Http\Requests\UpdateServiceOrderRequest;
@@ -298,6 +300,7 @@ class ServiceOrderController extends Controller
             ]);
         });
 
+        ActivityLog::record('updated', $serviceOrder, $serviceOrder->receipt_code, 'Teknisi ID: '.($serviceOrder->technician_id ?? '-').'; Total: '.$serviceOrder->total_cost);
         return redirect()
             ->route('service-orders.show', $serviceOrder)
             ->with('success', 'Data layanan perbaikan berhasil diperbarui.');
@@ -441,6 +444,7 @@ class ServiceOrderController extends Controller
      */
     public function destroy(ServiceOrder $serviceOrder): RedirectResponse
     {
+        ActivityLog::record('deleted', $serviceOrder, $serviceOrder->receipt_code);
         $serviceOrder->delete();
 
         return redirect()

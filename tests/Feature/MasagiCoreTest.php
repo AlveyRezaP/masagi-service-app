@@ -394,4 +394,32 @@ class MasagiCoreTest extends TestCase
         $this->assertCount(1, $devices);
         $this->assertSame($orders->first()->device_id, $devices[0]['id']);
     }
+
+    public function test_activity_log_records_customer_and_service_order_changes(): void
+    {
+        $admin = $this->makeUser('super_admin');
+
+        $this->actingAs($admin)->post(route('customers.store'), [
+            'customer_type' => 'biasa',
+            'name' => 'Pelanggan Audit',
+            'phone' => '081234567896',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $admin->id,
+            'action' => 'created',
+            'subject_type' => 'Customer',
+            'subject_label' => 'Pelanggan Audit',
+        ]);
+
+        $order = $this->makeOrder();
+        $this->actingAs($admin)->delete(route('service-orders.destroy', $order));
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $admin->id,
+            'action' => 'deleted',
+            'subject_type' => 'ServiceOrder',
+            'subject_label' => $order->receipt_code,
+        ]);
+    }
 }

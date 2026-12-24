@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+
 use App\Http\Requests\StoreDeviceRequest;
 use App\Http\Requests\UpdateDeviceRequest;
 use App\Models\Customer;
@@ -25,6 +27,7 @@ class DeviceController extends Controller
     public function store(StoreDeviceRequest $request): RedirectResponse
     {
         $device = Device::create($request->validated());
+        ActivityLog::record('created', $device, $device->displayName() ?: 'Perangkat');
 
         return redirect()
             ->route('customers.show', $device->customer_id)
@@ -47,6 +50,7 @@ class DeviceController extends Controller
     public function update(UpdateDeviceRequest $request, Device $device): RedirectResponse
     {
         $device->update($request->validated());
+        ActivityLog::record('updated', $device, $device->displayName() ?: 'Perangkat');
 
         return redirect()
             ->route('customers.show', $device->customer_id)
@@ -66,6 +70,7 @@ class DeviceController extends Controller
 
         $customerId = $device->customer_id;
 
+        ActivityLog::record('deleted', $device, $device->displayName() ?: 'Perangkat');
         $device->delete();
 
         return redirect()

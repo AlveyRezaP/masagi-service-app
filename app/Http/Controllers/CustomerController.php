@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\Customer;
@@ -46,7 +48,8 @@ class CustomerController extends Controller
      */
     public function store(StoreCustomerRequest $request): RedirectResponse
     {
-        Customer::create($request->validated());
+        $customer = Customer::create($request->validated());
+        ActivityLog::record('created', $customer, $customer->name);
 
         return redirect()
             ->route('customers.index')
@@ -77,6 +80,7 @@ class CustomerController extends Controller
     public function update(UpdateCustomerRequest $request, Customer $customer): RedirectResponse
     {
         $customer->update($request->validated());
+        ActivityLog::record('updated', $customer, $customer->name);
 
         return redirect()
             ->route('customers.show', $customer)
@@ -94,6 +98,7 @@ class CustomerController extends Controller
                 ->with('error', 'Customer tidak dapat dihapus karena sudah memiliki data layanan.');
         }
 
+        ActivityLog::record('deleted', $customer, $customer->name);
         $customer->delete();
 
         return redirect()
